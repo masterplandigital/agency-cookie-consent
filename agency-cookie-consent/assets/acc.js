@@ -1,4 +1,4 @@
-/*! Agency Cookie Consent 1.1.0 | GPL-2.0-or-later */
+/*! Agency Cookie Consent 1.2.0 | GPL-2.0-or-later */
 (function () {
 	'use strict';
 
@@ -7,7 +7,7 @@
 
 	var COOKIE = 'acc_consent';
 	var T = C.text || {};
-	var root, prefs, fab, overlay, analyticsBox, marketingBox, lastFocus;
+	var root, prefs, fab, overlay, analyticsBox, marketingBox, lastFocus, idLine;
 	var inerted = [];
 
 	/* ---------------- consent storage ---------------- */
@@ -37,6 +37,18 @@
 			(location.protocol === 'https:' ? '; Secure' : '');
 		return c;
 	}
+
+	// Browsers sending Global Privacy Control are treated as having opted out.
+	function gpc() { return navigator.globalPrivacyControl === true; }
+
+	// What applies before the visitor has chosen: nothing in opt-in mode;
+	// analytics (unless GPC) in opt-out mode. Marketing is always off by default.
+	function defaults() {
+		return { v: C.version, a: !!C.optOut && !gpc(), m: false, implicit: true };
+	}
+
+	// The visitor's stored choice, or the defaults if they have not chosen yet.
+	function current() { return read() || defaults(); }
 
 	function randomId() {
 		var b = new Uint8Array(8);
@@ -134,9 +146,28 @@
 		activate(c);
 	}
 
-	function choose(a, m) {
-		var prev = read();
+	// Send the choice to this site's own consent log. sendBeacon survives the
+	// page reload that follows a withdrawal, and sends no data to anyone else.
+	function logChoice(c, method) {
+		if (!C.logUrl) { return; }
+		try {
+			var fd = new FormData();
+			fd.append('action', 'acc_log');
+			fd.append('id', c.id);
+			fd.append('a', c.a ? '1' : '0');
+			fd.append('m', c.m ? '1' : '0');
+			fd.append('v', String(c.v));
+			fd.append('method', method);
+			fd.append('h', C.textHash || '');
+			if (navigator.sendBeacon && navigator.sendBeacon(C.logUrl, fd)) { return; }
+			if (window.fetch) { fetch(C.logUrl, { method: 'POST', body: fd, keepalive: true, credentials: 'same-origin' }); }
+		} catch (e) { /* logging must never break the banner */ }
+	}
+
+	function choose(a, m, method) {
+		var prev = current();
 		var c = write(a, m);
+		logChoice(c, method);
 		hide();
 		apply(c, prev);
 	}
@@ -212,6 +243,8 @@
 			marketingBox = mk.box;
 			prefs.appendChild(mk.row);
 		}
+		idLine = el('p', { 'class': 'acc__id', hidden: '' });
+		prefs.appendChild(idLine);
 		inner.appendChild(prefs);
 
 		var actions = el('div', { 'class': 'acc__actions' });
@@ -228,13 +261,13 @@
 			var b = e.target.closest ? e.target.closest('[data-acc]') : null;
 			if (!b) { return; }
 			var act = b.getAttribute('data-acc');
-			if (act === 'accept') { choose(true, true); }
-			else if (act === 'reject') { choose(false, false); }
+			if (act === 'accept') { choose(true, true, 'accept_all'); }
+			else if (act === 'reject') { choose(false, false, 'reject_all'); }
 			else if (act === 'manage') {
 				if (prefs.hidden) {
 					showPrefs(manage);
 				} else {
-					choose(analyticsBox.checked, marketingBox ? marketingBox.checked : false);
+					choose(analyticsBox.checked, marketingBox ? marketingBox.checked : false, 'custom');
 				}
 			}
 		});
@@ -259,9 +292,17 @@
 	}
 
 	function showPrefs(manageBtn) {
-		var c = read();
-		analyticsBox.checked = !!(c && c.a);
-		if (marketingBox) { marketingBox.checked = !!(c && c.m); }
+		var c = current();
+		analyticsBox.checked = !!c.a;
+		if (marketingBox) { marketingBox.checked = !!c.m; }
+		var saved = read();
+		if (saved && saved.id) {
+			idLine.textContent = T.consentId + ' ';
+			idLine.appendChild(el('code', null, saved.id));
+			idLine.hidden = false;
+		} else {
+			idLine.hidden = true;
+		}
 		prefs.hidden = false;
 		manageBtn.textContent = T.save;
 		manageBtn.setAttribute('aria-expanded', 'true');
@@ -347,6 +388,8 @@
 		if (fab) { fab.hidden = false; }
 		activate(existing);
 	} else {
+		// Opt-out mode: analytics runs straight away; the banner explains it and offers the opt-out.
+		if (C.optOut) { activate(defaults()); }
 		open(false);
 		lastFocus = null;
 	}
@@ -356,6 +399,6 @@
 	window.accConsent = {
 		get: read,
 		open: function () { open(true); },
-		has: function (cat) { var c = read(); return !!(c && allowed(c, cat)); }
+		has: function (cat) { return allowed(current(), cat); }
 	};
 })();

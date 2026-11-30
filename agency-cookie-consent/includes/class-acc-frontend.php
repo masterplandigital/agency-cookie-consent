@@ -42,8 +42,12 @@ class ACC_Frontend {
 	}
 
 	/**
-	 * Google Consent Mode v2 defaults: everything optional denied until the
-	 * visitor chooses. Printed first in <head>, before any Google tag.
+	 * Google Consent Mode v2 defaults, printed first in <head> before any Google tag.
+	 *
+	 * Opt-in mode: everything optional is denied until the visitor chooses.
+	 * Opt-out mode: analytics is granted unless the visitor has opted out or their
+	 * browser sends Global Privacy Control. Advertising is always denied by default,
+	 * and Google Signals / ad personalisation are switched off for GA4.
 	 */
 	public static function consent_defaults() {
 		if ( ! self::active() ) {
@@ -51,8 +55,13 @@ class ACC_Frontend {
 		}
 		$s       = ACC_Settings::get();
 		$version = (int) $s['consent_version'];
+		$opt_out = 'optout' === $s['analytics_mode'];
 		$js      = "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}\n"
-			. "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});\n"
+			. ( $opt_out
+				? "var accA=navigator.globalPrivacyControl===true?'denied':'granted';\n"
+					. "gtag('set','allow_google_signals',false);gtag('set','allow_ad_personalization_signals',false);\n"
+				: "var accA='denied';\n" )
+			. "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:accA,functionality_storage:'granted',security_storage:'granted',wait_for_update:500});\n"
 			. "gtag('set','ads_data_redaction',true);gtag('set','url_passthrough',false);\n"
 			. '(function(){try{var m=document.cookie.match(/(?:^|; )acc_consent=([^;]*)/);if(!m)return;var c=JSON.parse(decodeURIComponent(m[1]));if(!c||c.v!==' . $version . ')return;'
 			. "var a=c.a?'granted':'denied',k=c.m?'granted':'denied';gtag('consent','update',{analytics_storage:a,ad_storage:k,ad_user_data:k,ad_personalization:k});}catch(e){}})();";
@@ -110,8 +119,12 @@ class ACC_Frontend {
 			)
 		);
 
+		$text   = ACC_Settings::banner_text( $s );
 		$config = array(
 			'version'       => (int) $s['consent_version'],
+			'optOut'        => 'optout' === $s['analytics_mode'],
+			'textHash'      => ACC_Log::text_hash( $text ),
+			'logUrl'        => $s['log_enabled'] ? admin_url( 'admin-ajax.php' ) : '',
 			'expiryDays'    => (int) $s['expiry_days'],
 			'position'      => $s['position'],
 			'showMarketing' => (bool) $s['show_marketing'],
@@ -122,22 +135,23 @@ class ACC_Frontend {
 			'siteName'      => wp_strip_all_tags( get_bloginfo( 'name' ) ),
 			'privacyUrl'    => $s['privacy_url'] ? esc_url_raw( $s['privacy_url'] ) : '',
 			'text'          => array(
-				'title'         => $s['title'],
-				'message'       => $s['message'],
-				'accept'        => $s['accept_label'],
-				'reject'        => $s['reject_label'],
-				'manage'        => $s['manage_label'],
-				'save'          => $s['save_label'],
-				'privacy'       => $s['privacy_label'],
+				'title'         => $text['title'],
+				'message'       => $text['message'],
+				'accept'        => $text['accept'],
+				'reject'        => $text['reject'],
+				'manage'        => $text['manage'],
+				'save'          => $text['save'],
+				'privacy'       => $text['privacy'],
 				'necessary'     => __( 'Necessary', 'agency-cookie-consent' ),
 				'analytics'     => __( 'Analytics', 'agency-cookie-consent' ),
 				'marketing'     => __( 'Marketing', 'agency-cookie-consent' ),
-				'necessaryDesc' => $s['necessary_desc'],
-				'analyticsDesc' => $s['analytics_desc'],
-				'marketingDesc' => $s['marketing_desc'],
+				'necessaryDesc' => $text['necessaryDesc'],
+				'analyticsDesc' => $text['analyticsDesc'],
+				'marketingDesc' => $text['marketingDesc'],
 				'alwaysOn'      => __( 'Always on', 'agency-cookie-consent' ),
 				'settings'      => __( 'Cookie settings', 'agency-cookie-consent' ),
 				'region'        => __( 'Cookie consent', 'agency-cookie-consent' ),
+				'consentId'     => __( 'Your consent ID (quote this if you contact us about your choice):', 'agency-cookie-consent' ),
 			),
 		);
 		$json   = wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );

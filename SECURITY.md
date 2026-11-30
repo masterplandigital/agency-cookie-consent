@@ -6,8 +6,9 @@ This plugin runs on every client site, so one weakness would affect all of them.
 
 | Common WordPress risk | This plugin |
 |---|---|
-| AJAX / REST endpoints that attackers can call | **None.** Visitors' choices stay in their own browser cookie. |
-| Database queries (SQL injection) | **None.** One option is saved through the WordPress Settings API. |
+| Endpoints that attackers can call | **One**, the consent log (`admin-ajax.php?action=acc_log`). It can only add a row of validated values (a 16-character hex ID, 0/1 flags, a version number, one of three method names). It rejects requests from other websites and is rate limited per visitor (60 per 10 minutes, keyed on a salted hash of the IP, which is never stored) and per site (3,000 per hour). The table is capped at 250,000 rows and pruned daily. The worst an attacker can do is add fake rows up to those limits. |
+| Database queries (SQL injection) | Only on the plugin's own log table. Every query is prepared with placeholders (`%i`, `%s`, `%d`), and the insert goes through `$wpdb->insert`. Settings use the WordPress Settings API. |
+| Personal data in the log | **None by design.** No IP address, user agent or name is stored, so a leak would expose only random IDs and yes/no choices. |
 | File uploads or writes | **None.** The logo is picked from the Media Library and saved as a URL. |
 | Third-party libraries (supply-chain attacks) | **None.** No Composer or npm packages ship in the plugin. |
 | External calls / remote updates | **None.** It never contacts any server. Updates are uploaded by you. |
@@ -35,7 +36,7 @@ Only release a version whose run shows green in the **Actions** tab.
 
 - [ ] Everything printed is escaped (`esc_html`, `esc_attr`, `esc_url`, `wp_json_encode`).
 - [ ] Every new setting is validated in `ACC_Settings::sanitize()`, using an allow-list or type, not a block-list.
-- [ ] No new `$_GET` / `$_POST` / AJAX / REST handlers without a capability check **and** a nonce.
+- [ ] No new `$_GET` / `$_POST` / AJAX / REST handlers without a capability check **and** a nonce. The only exception is the public consent-log endpoint, which must keep strict validation and rate limits, and its tests.
 - [ ] No new third-party libraries or external requests.
 - [ ] Front-end JavaScript uses `textContent` / `setAttribute`, never `innerHTML` with settings.
 - [ ] A test is added for any new setting that reaches the page.
@@ -46,7 +47,7 @@ Only release a version whose run shows green in the **Actions** tab.
 1. Push to `main` and wait for a green run in the Actions tab.
 2. Download the **plugin-zip** artifact from the run, or run `bash build.sh`. Keep the `.sha256` file with the release.
 3. Test on one staging or low-traffic site, then roll out with WP Umbrella.
-4. Tag the release in Git (`git tag v1.1.0 && git push --tags`) so you can always see what is running on which site.
+4. Tag the release in Git (`git tag v1.2.0 && git push --tags`) so you can always see what is running on which site.
 
 ## Things automation can't do
 

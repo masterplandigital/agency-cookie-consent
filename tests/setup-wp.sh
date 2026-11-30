@@ -26,7 +26,7 @@ foreach ( array( 'AUTH_KEY', 'SECURE_AUTH_KEY', 'LOGGED_IN_KEY', 'NONCE_KEY', 'A
 $table_prefix = 'wp_';
 define( 'WP_DEBUG', true ); define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false );
 define( 'WP_HOME', 'http://127.0.0.1:8899' ); define( 'WP_SITEURL', 'http://127.0.0.1:8899' );
-define( 'AUTOMATIC_UPDATER_DISABLED', true );
+define( 'AUTOMATIC_UPDATER_DISABLED', true ); define( 'DISABLE_WP_CRON', true ); define( 'WP_HTTP_BLOCK_EXTERNAL', true );
 if ( ! defined( 'ABSPATH' ) ) { define( 'ABSPATH', __DIR__ . '/' ); }
 require_once ABSPATH . 'wp-settings.php';
 PHP
@@ -37,6 +37,6 @@ cp -r "$ROOT/agency-cookie-consent" "$WP/wp-content/plugins/"
 cp "$ROOT/tests/fixtures/fake-trackers.php" "$WP/wp-content/mu-plugins/"
 
 WP_DIR="$WP" php "$ROOT/tests/install.php"
-php -S 127.0.0.1:8899 -t "$WP" > /tmp/wp-server.log 2>&1 &
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8899 -t "$WP" > /tmp/wp-server.log 2>&1 &
 sleep 2
 curl -fsS -o /dev/null http://127.0.0.1:8899/ && echo "WordPress running on http://127.0.0.1:8899"

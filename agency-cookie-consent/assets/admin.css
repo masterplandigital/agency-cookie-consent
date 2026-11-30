@@ -45,3 +45,11 @@
 	.acc-admin { grid-template-columns: 1fr; }
 	.acc-admin__preview { position: static; order: -1; }
 }
+
+.acc-log-stats { font-size: 14px; }
+.acc-log-table { max-width: 900px; margin-top: 8px; }
+.acc-log-table code { font-size: 12px; }
+.acc-log-text { margin: 6px 0; max-width: 900px; background: #fff; border: 1px solid #dcdcde; padding: 6px 10px; }
+.acc-log-text dl { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; margin: 8px 0; }
+.acc-log-text dt { font-weight: 600; }
+.acc-log-text dd { margin: 0; }

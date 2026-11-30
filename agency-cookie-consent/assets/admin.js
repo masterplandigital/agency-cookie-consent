@@ -64,7 +64,7 @@
 		document.getElementById('acc-overlay').hidden = !(pos === 'modal' || val('require_choice'));
 
 		setText('acc-prev-title', val('title'));
-		setText('acc-prev-message', val('message'));
+		setText('acc-prev-message', val('analytics_mode') === 'optout' ? val('message_optout') : val('message'));
 		setText('acc-prev-accept', val('accept_label'));
 		setText('acc-prev-reject', val('reject_label'));
 		setText('acc-prev-manage', val('manage_label'));
@@ -123,6 +123,18 @@
 		$('#acc-logo-clear').on('click', function () { $('#acc_logo_url').val(''); update(); });
 
 		$('#acc-essentials').on('click', function () { $('#acc_reject_label').val('Essentials only'); update(); });
+
+		// Consent log search: a plain GET filter on this screen.
+		function searchLog() {
+			var id = String($('#acc-log-search').val()).trim().toLowerCase();
+			if (!/^[0-9a-f]{16}$/.test(id)) { $('#acc-log-search').focus(); return; }
+			var url = new URL(location.href);
+			url.searchParams.set('acc_consent_id', id);
+			url.hash = 'log';
+			location.href = url.toString();
+		}
+		$('#acc-log-search-go').on('click', searchLog);
+		$('#acc-log-search').on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); searchLog(); } });
 
 		$(document).on('input change', '[data-acc-field]', update);
 		update();

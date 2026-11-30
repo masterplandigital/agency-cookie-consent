@@ -1,4 +1,4 @@
-/*! Agency Cookie Consent 1.1.0 */
+/*! Agency Cookie Consent 1.2.0 */
 #acc-banner, #acc-banner *, #acc-fab { box-sizing: border-box; }
 #acc-banner[hidden], #acc-banner [hidden], #acc-fab[hidden], #acc-overlay[hidden] { display: none !important; }
 
@@ -123,3 +123,5 @@ html.acc-locked, html.acc-locked body { overflow: hidden !important; }
 	#acc-banner .acc__slider, #acc-banner .acc__slider::after { transition: none; }
 }
 @media print { #acc-banner, #acc-fab, #acc-overlay { display: none !important; } }
+#acc-banner .acc__id { margin: 12px 0 0; font-size: .8em; opacity: .8; word-break: break-all; }
+#acc-banner .acc__id code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1em; background: rgba(127, 127, 127, .15); padding: 1px 4px; border-radius: 3px; color: inherit; }

@@ -26,55 +26,61 @@ class ACC_Settings {
 	public static function defaults() {
 		return array(
 			// Tracking.
-			'enabled'            => 1,
-			'auto_block'         => 1,
-			'ga4_id'             => '',
-			'meta_pixel_id'      => '',
-			'custom_patterns'    => '',
-			'show_marketing'     => 1,
+			'enabled'               => 1,
+			'auto_block'            => 1,
+			'ga4_id'                => '',
+			'meta_pixel_id'         => '',
+			'custom_patterns'       => '',
+			'show_marketing'        => 1,
+			'analytics_mode'        => 'consent',
+			// Consent log.
+			'log_enabled'           => 1,
+			'log_retention_days'    => 365,
 			// Text.
-			'title'              => 'We value your privacy',
-			'message'            => 'We use essential cookies to make this site work. With your permission, we would also like to use analytics cookies to understand how the site is used, and marketing cookies to measure our advertising. Nothing optional is set unless you choose to allow it.',
-			'accept_label'       => 'Accept all',
-			'reject_label'       => 'Reject all',
-			'manage_label'       => 'Manage preferences',
-			'save_label'         => 'Save preferences',
-			'necessary_desc'     => 'Needed for the site to work, such as remembering your cookie choices. These cannot be switched off.',
-			'analytics_desc'     => 'Help us understand how visitors use the site (Google Analytics), so we can improve it.',
-			'marketing_desc'     => 'Used to measure and improve our advertising (for example Meta / Facebook).',
-			'privacy_url'        => '',
-			'privacy_label'      => 'Cookie & privacy policy',
+			'title'                 => 'We value your privacy',
+			'message'               => 'We use essential cookies to make this site work. With your permission, we would also like to use analytics cookies to understand how the site is used, and marketing cookies to measure our advertising. Nothing optional is set unless you choose to allow it.',
+			'accept_label'          => 'Accept all',
+			'reject_label'          => 'Reject all',
+			'manage_label'          => 'Manage preferences',
+			'save_label'            => 'Save preferences',
+			'necessary_desc'        => 'Needed for the site to work, such as remembering your cookie choices. These cannot be switched off.',
+			'analytics_desc'        => 'Help us understand how visitors use the site (Google Analytics), so we can improve it.',
+			'marketing_desc'        => 'Used to measure and improve our advertising (for example Meta / Facebook).',
+			'message_optout'        => 'We use essential cookies to make this site work, and analytics cookies (Google Analytics) to count visits and see how the site is used so we can improve it. Analytics data is only used to improve this site, never for advertising. You can switch analytics off at any time.',
+			'analytics_desc_optout' => 'Counts visits and shows how the site is used (Google Analytics), only so we can improve it. Switched on unless you turn it off.',
+			'privacy_url'           => '',
+			'privacy_label'         => 'Cookie & privacy policy',
 			// Design.
-			'colour_primary'     => '#1f4fd1',
-			'colour_button_text' => '',
-			'colour_bg'          => '#ffffff',
-			'colour_text'        => '#1d2327',
-			'colour_link'        => '',
-			'colour_border'      => '',
-			'font_mode'          => 'inherit',
-			'font_custom'        => '',
-			'font_size'          => 15,
-			'button_style'       => 'filled',
-			'button_radius'      => 6,
-			'banner_radius'      => 10,
-			'shadow'             => 1,
-			'logo_url'           => '',
-			'logo_height'        => 32,
-			'custom_css'         => '',
+			'colour_primary'        => '#1f4fd1',
+			'colour_button_text'    => '',
+			'colour_bg'             => '#ffffff',
+			'colour_text'           => '#1d2327',
+			'colour_link'           => '',
+			'colour_border'         => '',
+			'font_mode'             => 'inherit',
+			'font_custom'           => '',
+			'font_size'             => 15,
+			'button_style'          => 'filled',
+			'button_radius'         => 6,
+			'banner_radius'         => 10,
+			'shadow'                => 1,
+			'logo_url'              => '',
+			'logo_height'           => 32,
+			'custom_css'            => '',
 			// Behaviour.
-			'position'           => 'bar',
-			'require_choice'     => 0,
-			'overlay_colour'     => '#000000',
-			'overlay_opacity'    => 50,
-			'floating_button'    => 1,
-			'consent_version'    => 1,
-			'expiry_days'        => 180,
+			'position'              => 'bar',
+			'require_choice'        => 0,
+			'overlay_colour'        => '#000000',
+			'overlay_opacity'       => 50,
+			'floating_button'       => 1,
+			'consent_version'       => 1,
+			'expiry_days'           => 180,
 		);
 	}
 
 	/** Keys that belong to one site only and are never exported or imported. */
 	private static function site_specific_keys() {
-		return array( 'ga4_id', 'meta_pixel_id' );
+		return array( 'ga4_id', 'meta_pixel_id', 'analytics_mode' );
 	}
 
 	/**
@@ -164,20 +170,21 @@ class ACC_Settings {
 		$old = self::get();
 		$out = array();
 
-		foreach ( array( 'enabled', 'show_marketing', 'floating_button', 'auto_block', 'shadow', 'require_choice' ) as $key ) {
+		foreach ( array( 'enabled', 'show_marketing', 'floating_button', 'auto_block', 'shadow', 'require_choice', 'log_enabled' ) as $key ) {
 			$out[ $key ] = empty( $input[ $key ] ) ? 0 : 1;
 		}
 
-		$out['position']     = in_array( $input['position'] ?? '', array( 'bar', 'box-left', 'box-right', 'modal' ), true ) ? $input['position'] : $d['position'];
-		$out['button_style'] = in_array( $input['button_style'] ?? '', array( 'filled', 'outline' ), true ) ? $input['button_style'] : $d['button_style'];
-		$out['font_mode']    = in_array( $input['font_mode'] ?? '', array( 'inherit', 'system', 'custom' ), true ) ? $input['font_mode'] : $d['font_mode'];
+		$out['analytics_mode'] = in_array( $input['analytics_mode'] ?? '', array( 'consent', 'optout' ), true ) ? $input['analytics_mode'] : $d['analytics_mode'];
+		$out['position']       = in_array( $input['position'] ?? '', array( 'bar', 'box-left', 'box-right', 'modal' ), true ) ? $input['position'] : $d['position'];
+		$out['button_style']   = in_array( $input['button_style'] ?? '', array( 'filled', 'outline' ), true ) ? $input['button_style'] : $d['button_style'];
+		$out['font_mode']      = in_array( $input['font_mode'] ?? '', array( 'inherit', 'system', 'custom' ), true ) ? $input['font_mode'] : $d['font_mode'];
 
 		foreach ( array( 'title', 'accept_label', 'reject_label', 'manage_label', 'save_label', 'privacy_label' ) as $key ) {
 			$val         = isset( $input[ $key ] ) ? sanitize_text_field( $input[ $key ] ) : '';
 			$out[ $key ] = '' !== $val ? mb_substr( $val, 0, 120 ) : $d[ $key ];
 		}
 
-		foreach ( array( 'message', 'necessary_desc', 'analytics_desc', 'marketing_desc' ) as $key ) {
+		foreach ( array( 'message', 'necessary_desc', 'analytics_desc', 'marketing_desc', 'message_optout', 'analytics_desc_optout' ) as $key ) {
 			$val         = isset( $input[ $key ] ) ? sanitize_textarea_field( $input[ $key ] ) : '';
 			$out[ $key ] = '' !== $val ? mb_substr( $val, 0, 1000 ) : $d[ $key ];
 		}
@@ -231,6 +238,8 @@ class ACC_Settings {
 		$out['meta_pixel_id'] = $pixel;
 
 		$out['custom_patterns'] = self::sanitize_patterns( $input['custom_patterns'] ?? '' );
+
+		$out['log_retention_days'] = self::clamp_int( $input['log_retention_days'] ?? null, 30, 1825, $d['log_retention_days'] );
 
 		return $out;
 	}
@@ -286,6 +295,28 @@ class ACC_Settings {
 			}
 		}
 		return $rules;
+	}
+
+	/**
+	 * The wording a visitor actually sees, depending on the analytics mode.
+	 * Also used to fingerprint the wording for the consent log.
+	 */
+	public static function banner_text( $s ) {
+		$opt_out = 'optout' === $s['analytics_mode'];
+		return array(
+			'mode'          => $opt_out ? 'optout' : 'consent',
+			'title'         => $s['title'],
+			'message'       => $opt_out ? $s['message_optout'] : $s['message'],
+			'accept'        => $s['accept_label'],
+			'reject'        => $s['reject_label'],
+			'manage'        => $s['manage_label'],
+			'save'          => $s['save_label'],
+			'privacy'       => $s['privacy_label'],
+			'privacyUrl'    => $s['privacy_url'],
+			'necessaryDesc' => $s['necessary_desc'],
+			'analyticsDesc' => $opt_out ? $s['analytics_desc_optout'] : $s['analytics_desc'],
+			'marketingDesc' => $s['show_marketing'] ? $s['marketing_desc'] : '',
+		);
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -476,6 +507,7 @@ class ACC_Settings {
 			'design'    => __( 'Design', 'agency-cookie-consent' ),
 			'text'      => __( 'Text', 'agency-cookie-consent' ),
 			'behaviour' => __( 'Behaviour', 'agency-cookie-consent' ),
+			'log'       => __( 'Consent log', 'agency-cookie-consent' ),
 			'copy'      => __( 'Copy to other sites', 'agency-cookie-consent' ),
 		);
 		?>
@@ -543,6 +575,21 @@ class ACC_Settings {
 							self::checkbox( $s, 'show_marketing', __( 'Show a separate Marketing toggle', 'agency-cookie-consent' ) );
 						},
 						__( 'If switched off, marketing scripts stay blocked for everyone.', 'agency-cookie-consent' )
+					);
+					self::row(
+						__( 'Google Analytics mode', 'agency-cookie-consent' ),
+						'analytics_mode',
+						function () use ( $s ) {
+							self::select(
+								$s,
+								'analytics_mode',
+								array(
+									'consent' => __( 'Opt-in: analytics only after the visitor accepts', 'agency-cookie-consent' ),
+									'optout'  => __( 'Opt-out: analytics on by default, visitors can switch it off', 'agency-cookie-consent' ),
+								)
+							);
+						},
+						__( '<strong>Only choose opt-out if ALL of these are true for this site\'s GA4 property:</strong><br>1. Admin → Data collection: Google signals is OFF.<br>2. Admin → Data sharing settings: every Google sharing option is OFF.<br>3. No Google Ads, remarketing or other product links are connected.<br>4. GA4 is used only to see how the site is used, so it can be improved.<br>5. The cookie / privacy policy names Google Analytics, explains why it is used and how to opt out.<br>The plugin also switches off Google signals and ad personalisation in the tag itself. Marketing cookies always stay opt-in. Browsers that send Global Privacy Control are treated as opted out. This relies on the UK statistical-purposes exception (Data (Use and Access) Act 2025, ICO guidance April 2026). Get legal sign-off before relying on it.', 'agency-cookie-consent' )
 					);
 					?>
 				</table>
@@ -711,7 +758,16 @@ class ACC_Settings {
 						'message',
 						function () use ( $s ) {
 							self::textarea( $s, 'message', 4 );
-						}
+						},
+						__( 'Used in opt-in mode.', 'agency-cookie-consent' )
+					);
+					self::row(
+						__( 'Message (opt-out mode)', 'agency-cookie-consent' ),
+						'message_optout',
+						function () use ( $s ) {
+							self::textarea( $s, 'message_optout', 4 );
+						},
+						__( 'Used when Google Analytics mode is opt-out. It must say analytics is on and that visitors can switch it off.', 'agency-cookie-consent' )
 					);
 					self::row(
 						__( 'Accept button', 'agency-cookie-consent' ),
@@ -756,6 +812,14 @@ class ACC_Settings {
 						'analytics_desc',
 						function () use ( $s ) {
 							self::textarea( $s, 'analytics_desc', 2 );
+						},
+						__( 'Used in opt-in mode.', 'agency-cookie-consent' )
+					);
+					self::row(
+						__( 'Analytics description (opt-out mode)', 'agency-cookie-consent' ),
+						'analytics_desc_optout',
+						function () use ( $s ) {
+							self::textarea( $s, 'analytics_desc_optout', 2 );
 						}
 					);
 					self::row(
@@ -864,6 +928,31 @@ class ACC_Settings {
 					);
 					?>
 				</table>
+				</section>
+
+				<section id="acc-tab-log" class="acc-tab-panel">
+				<h2><?php esc_html_e( 'Consent log', 'agency-cookie-consent' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php
+					self::row(
+						__( 'Keep a consent log', 'agency-cookie-consent' ),
+						'log_enabled',
+						function () use ( $s ) {
+							self::checkbox( $s, 'log_enabled', __( 'Record each visitor choice as evidence of consent', 'agency-cookie-consent' ) );
+						},
+						__( 'Stored only in this site\'s own database. Each record holds a random consent ID, the choice, the date and time, and which banner wording was shown. No IP addresses or names are stored.', 'agency-cookie-consent' )
+					);
+					self::row(
+						__( 'Delete records after', 'agency-cookie-consent' ),
+						'log_retention_days',
+						function () use ( $s ) {
+							self::number( $s, 'log_retention_days', 30, 1825, __( 'days', 'agency-cookie-consent' ) );
+						},
+						__( 'Older records are deleted automatically every day. 365 days covers the longest a choice is remembered, with time to spare.', 'agency-cookie-consent' )
+					);
+					?>
+				</table>
+				<?php ACC_Log::render_admin(); ?>
 				</section>
 
 				<section id="acc-tab-copy" class="acc-tab-panel">

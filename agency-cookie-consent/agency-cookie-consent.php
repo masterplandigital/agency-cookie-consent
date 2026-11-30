@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Agency Cookie Consent
  * Description:       Lightweight, self-hosted cookie consent banner for UK GDPR / PECR. Blocks Google Analytics 4, Google Tag Manager and Meta Pixel until the visitor opts in, with Google Consent Mode v2.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Your Agency
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ACC_VERSION', '1.1.0' );
+define( 'ACC_VERSION', '1.2.0' );
 define( 'ACC_FILE', __FILE__ );
 define( 'ACC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACC_URL', plugin_dir_url( __FILE__ ) );
@@ -25,9 +25,14 @@ define( 'ACC_OPTION', 'acc_settings' );
 require_once ACC_DIR . 'includes/class-acc-settings.php';
 require_once ACC_DIR . 'includes/class-acc-blocker.php';
 require_once ACC_DIR . 'includes/class-acc-frontend.php';
+require_once ACC_DIR . 'includes/class-acc-log.php';
 
 ACC_Settings::init();
 ACC_Frontend::init();
+ACC_Log::init();
+
+register_activation_hook( __FILE__, array( 'ACC_Log', 'maybe_install' ) );
+register_deactivation_hook( __FILE__, array( 'ACC_Log', 'deactivate' ) );
 
 /**
  * Settings link on the Plugins screen.

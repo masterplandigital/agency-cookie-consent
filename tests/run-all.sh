@@ -10,6 +10,7 @@ echo "== Unit / security tests";      reset; php "$ROOT/tests/unit.php"
 echo "== Consent flow";                reset; node "$ROOT/tests/e2e/consent.test.js"
 echo "== Admin save + re-consent";     reset; node "$ROOT/tests/e2e/admin.test.js"
 echo "== Overlay, branding, preview";  reset; node "$ROOT/tests/e2e/overlay-branding.test.js"
+echo "== Opt-out mode + consent log"; reset; node "$ROOT/tests/e2e/optout-log.test.js"
 reset
 if grep -q "agency-cookie-consent" "$WP_DIR/wp-content/debug.log" 2>/dev/null; then
 	echo "PHP notices from the plugin:"; grep "agency-cookie-consent" "$WP_DIR/wp-content/debug.log"; exit 1

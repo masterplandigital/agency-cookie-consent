@@ -1,7 +1,7 @@
 === Agency Cookie Consent ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPL-2.0-or-later
 
 Self-hosted cookie consent for UK GDPR / PECR. Holds Google Analytics 4, Google Tag Manager and Meta Pixel back until the visitor opts in, with Google Consent Mode v2.
@@ -16,6 +16,8 @@ Self-hosted cookie consent for UK GDPR / PECR. Holds Google Analytics 4, Google 
 * Removes <noscript> tracking pixels, because visitors without JavaScript cannot consent.
 * Visitors can change their mind at any time with the floating cookie button, the [cookie_settings] shortcode or any link to #cookie-settings. If they withdraw consent, the _ga, _fbp and similar cookies are deleted.
 * Remembers the choice in one first-party cookie (acc_consent) for 180 days by default. Raise the "Consent version" to ask everyone again.
+* Google Analytics opt-in or opt-out mode, set per site (see below).
+* Consent log: each choice is recorded in this site's own database as evidence, together with the exact banner wording shown. It can be searched by consent ID and exported to CSV.
 * Safe with page caching: every visitor gets the same HTML, and the decision happens in the browser.
 * Makes no external requests and sends no data anywhere. All settings are sanitised and the banner never renders HTML from settings.
 
@@ -29,6 +31,8 @@ Self-hosted cookie consent for UK GDPR / PECR. Holds Google Analytics 4, Google 
    * Design tab: add the client's logo and brand colours, then watch the live preview. "Use the website's own font" picks up the brand font automatically.
    * Text tab: click 'Use "Essentials only"' if you prefer that wording, and check that the policy link points to the right page.
    * Behaviour tab: choose the layout, and tick "Require a choice" for the grey-overlay style.
+   * Tracking tab: choose the Google Analytics mode (opt-in is the safe default; see below before choosing opt-out).
+   * Consent log tab: leave logging on. 365 days' retention is sensible.
    * To reuse your wording and design, copy the Export box from a finished site and paste it into Import. Site-specific IDs are never copied.
 4. Purge the page cache (WP Rocket, LiteSpeed, host cache, Cloudflare).
 5. Test in a private window with DevTools > Network filtered to "google|facebook":
@@ -74,7 +78,36 @@ The plugin gives you the technical controls the ICO expects: prior consent, equa
 
 A banner that blocks the page until the visitor chooses is fine, as long as rejecting is as easy as accepting, which this plugin enforces. What the ICO objects to is a "cookie wall", where visitors can only get in by accepting. Don't use custom CSS to hide or shrink the Reject / Essentials only button.
 
+== Google Analytics opt-out mode ==
+
+In opt-out mode, GA4 runs from the first page view. The banner says analytics is on and lets visitors switch it off at any time. If they do, GA4 stops, its cookies are deleted and it stays off. Marketing cookies always stay opt-in. Browsers that send Global Privacy Control are treated as opted out.
+
+This relies on the UK "statistical purposes" exception added to PECR by the Data (Use and Access) Act 2025, explained in the ICO's storage and access technologies guidance of April 2026. Only use it on a site where:
+1. GA4 Admin → Data collection: Google signals is OFF.
+2. GA4 Admin → Data sharing settings: all Google sharing options are OFF.
+3. GA4 has no Google Ads or other product links.
+4. GA4 is used only to understand how the site is used, so it can be improved.
+5. The cookie / privacy policy names Google Analytics, says why it is used and how to switch it off.
+The plugin also switches off Google signals and ad personalisation in the tag itself. The ICO has not ruled on GA4 by name, so get legal sign-off before relying on this.
+
+== Consent log ==
+
+* Stored in this site's own database (table wp_acc_consent_log). Nothing is sent anywhere else.
+* Each record: random consent ID, analytics yes/no, marketing yes/no, how the choice was made, consent version, date/time (UTC) and a code linking to the exact banner wording shown.
+* No IP addresses, browser details or names.
+* Visitors can see their consent ID under "Manage preferences", so a query about their choice can be matched to a record.
+* Records are deleted automatically after the retention period (365 days by default).
+* Settings → Privacy offers suggested privacy policy wording that describes the log.
+* If a site is behind Cloudflare without real visitor IPs restored, many visitors can share one IP. The per-visitor limit (60 per 10 minutes) could then drop some records on very busy sites. Most hosts restore real IPs, so check this if a busy site's log looks short.
+* Uninstalling the plugin deletes the table and all records. Download the CSV first if you need to keep them.
+
 == Changelog ==
+
+= 1.2.0 =
+* Google Analytics opt-out mode (UK statistical-purposes exception), with Google signals and ad personalisation forced off. Global Privacy Control is respected.
+* Consent log with banner wording history, search by consent ID, CSV export, automatic retention clean-up and abuse protection.
+* Visitors can see their consent ID in preferences.
+* Suggested privacy policy wording under Settings → Privacy.
 
 = 1.1.0 =
 * Brand styling: logo, colours, fonts, text size, button style, corners, border, shadow, custom CSS, with a live preview and tabbed settings.
