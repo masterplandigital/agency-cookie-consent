@@ -80,6 +80,13 @@ wp_set_current_user( 1 );
 wp_delete_user( $editor );
 delete_option( ACC_OPTION );
 
+// "Only Accept coloured" is allowed in opt-out mode only.
+$d = ACC_Settings::defaults();
+check( 'accept' === ACC_Settings::sanitize( array( 'button_style' => 'accept' ) )['button_style'], 'accept-only button style can be saved' );
+check( 'filled' === ACC_Frontend::button_style( array_merge( $d, array( 'button_style' => 'accept', 'analytics_mode' => 'consent' ) ) ), 'accept-only style falls back to filled in opt-in mode' );
+check( 'accept' === ACC_Frontend::button_style( array_merge( $d, array( 'button_style' => 'accept', 'analytics_mode' => 'optout' ) ) ), 'accept-only style used in opt-out mode' );
+check( 'filled' === ACC_Frontend::button_style( array_merge( $d, array( 'button_style' => 'bogus' ) ) ), 'unknown button style falls back to filled' );
+
 // Page caches are cleared after settings are saved.
 if ( ! function_exists( 'rocket_clean_domain' ) ) {
 	function rocket_clean_domain() { $GLOBALS['acc_test_rocket'] = ( $GLOBALS['acc_test_rocket'] ?? 0 ) + 1; }

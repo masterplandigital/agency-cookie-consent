@@ -105,6 +105,23 @@ const reset = o => execFileSync('php', [path.join(__dirname, '..', 'reset.php'),
   ok(st[0] === st[1], 'outline style: Accept and Reject identical');
   await t.ctx.close();
 
+  // "Only Accept coloured": honoured in opt-out mode, ignored in opt-in mode.
+  const btnLook = async (page) => page.evaluate(() => ['accept', 'reject'].map(k => { const b = document.querySelector('#acc-banner [data-acc="' + k + '"]'); const s = getComputedStyle(b); return { bg: s.backgroundColor, w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height), border: s.borderTopWidth + s.borderTopStyle }; }));
+  reset({ button_style: 'accept', analytics_mode: 'optout' });
+  t = await fresh();
+  await t.page.goto(BASE, { waitUntil: 'networkidle' });
+  let bl = await btnLook(t.page);
+  ok(bl[0].bg !== 'rgba(0, 0, 0, 0)' && bl[1].bg === 'rgba(0, 0, 0, 0)', 'opt-out + accept-only: only Accept is filled ' + JSON.stringify(bl));
+  ok(bl[1].border === '2pxsolid' && bl[1].h === bl[0].h, 'opt-out + accept-only: Reject is a visible outlined button of the same height');
+  await t.page.screenshot({ path: path.join(SHOTS, 'shot-accept-only.png') });
+  await t.ctx.close();
+  reset({ button_style: 'accept', analytics_mode: 'consent' });
+  t = await fresh();
+  await t.page.goto(BASE, { waitUntil: 'networkidle' });
+  bl = await btnLook(t.page);
+  ok(bl[0].bg === bl[1].bg && bl[0].bg !== 'rgba(0, 0, 0, 0)', 'opt-in mode ignores accept-only: both filled ' + JSON.stringify(bl));
+  await t.ctx.close();
+
   // Admin live preview.
   reset({});
   t = await fresh({ width: 1500, height: 1000 });

@@ -65,7 +65,9 @@
 
 		var pos = val('position') || 'bar';
 		var phone = stageDevice() === 'phone';
-		banner.className = 'acc acc--preview acc--' + pos + ' acc--btn-' + (val('button_style') || 'filled') +
+		var btnStyle = val('button_style') || 'filled';
+		if (btnStyle === 'accept' && val('analytics_mode') !== 'optout') { btnStyle = 'filled'; }
+		banner.className = 'acc acc--preview acc--' + pos + ' acc--btn-' + btnStyle +
 			(phone && val('mobile_compact') ? ' acc--is-compact' : '');
 		var stage = document.getElementById('acc-preview-stage');
 		stage.classList.toggle('is-modal', pos === 'modal');

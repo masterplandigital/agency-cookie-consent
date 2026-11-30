@@ -213,7 +213,7 @@ class ACC_Settings {
 
 		$out['analytics_mode'] = in_array( $input['analytics_mode'] ?? '', array( 'consent', 'optout' ), true ) ? $input['analytics_mode'] : $d['analytics_mode'];
 		$out['position']       = in_array( $input['position'] ?? '', array( 'bar', 'box-left', 'box-right', 'modal' ), true ) ? $input['position'] : $d['position'];
-		$out['button_style']   = in_array( $input['button_style'] ?? '', array( 'filled', 'outline' ), true ) ? $input['button_style'] : $d['button_style'];
+		$out['button_style']   = in_array( $input['button_style'] ?? '', array( 'filled', 'outline', 'accept' ), true ) ? $input['button_style'] : $d['button_style'];
 		$out['font_mode']      = in_array( $input['font_mode'] ?? '', array( 'inherit', 'system', 'custom' ), true ) ? $input['font_mode'] : $d['font_mode'];
 
 		foreach ( array( 'title', 'accept_label', 'reject_label', 'manage_label', 'save_label', 'privacy_label' ) as $key ) {
@@ -523,7 +523,7 @@ class ACC_Settings {
 		<div class="acc-preview-stage" id="acc-preview-stage">
 			<div class="acc-preview-page" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 			<div id="acc-overlay" class="acc-overlay" <?php echo ( 'modal' === $s['position'] || $s['require_choice'] ) ? '' : 'hidden'; ?>></div>
-			<div id="acc-banner" class="acc acc--preview acc--<?php echo esc_attr( $s['position'] ); ?> acc--btn-<?php echo esc_attr( $s['button_style'] ); ?>">
+			<div id="acc-banner" class="acc acc--preview acc--<?php echo esc_attr( $s['position'] ); ?> acc--btn-<?php echo esc_attr( ACC_Frontend::button_style( $s ) ); ?>">
 				<div class="acc__inner">
 					<img class="acc__logo" id="acc-prev-logo" alt="" src="<?php echo esc_url( $s['logo_url'] ); ?>" <?php echo $s['logo_url'] ? '' : 'hidden'; ?> />
 					<p class="acc__title" id="acc-prev-title"><?php echo esc_html( $s['title'] ); ?></p>
@@ -758,10 +758,11 @@ class ACC_Settings {
 								array(
 									'filled'  => __( 'Filled', 'agency-cookie-consent' ),
 									'outline' => __( 'Outline', 'agency-cookie-consent' ),
+									'accept'  => __( 'Only Accept coloured (opt-out mode only)', 'agency-cookie-consent' ),
 								)
 							);
 						},
-						__( 'Accept and Reject always share the same style, so neither choice is pushed. Regulators look for this.', 'agency-cookie-consent' )
+						__( 'Filled and Outline give Accept and Reject the same style, so neither choice is pushed. Regulators expect this when you are asking for consent.<br><strong>Only Accept coloured</strong> fills just the Accept button and shows Reject / Essentials only as an outlined button of the same size. It only takes effect in opt-out mode, where visitors are objecting rather than consenting. In opt-in mode the banner automatically uses Filled.', 'agency-cookie-consent' )
 					);
 					self::row(
 						__( 'Button corners', 'agency-cookie-consent' ),

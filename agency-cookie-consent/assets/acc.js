@@ -288,7 +288,7 @@
 		root = el('div', {
 			id: 'acc-banner',
 			'class': 'acc acc--' + layout +
-				' acc--btn-' + (C.buttonStyle === 'outline' ? 'outline' : 'filled'),
+				' acc--btn-' + (/^(outline|accept)$/.test(C.buttonStyle) ? C.buttonStyle : 'filled'),
 			role: 'dialog',
 			'aria-modal': 'false',
 			'aria-labelledby': 'acc-title',

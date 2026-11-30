@@ -1,14 +1,16 @@
 === Agency Cookie Consent ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.5.0
 License: GPL-2.0-or-later
+
+Developed by Masterplan Digital - https://www.masterplandigital.co.uk/
 
 Self-hosted cookie consent for UK GDPR / PECR. Holds Google Analytics 4, Google Tag Manager and Meta Pixel back until the visitor opts in, with Google Consent Mode v2.
 
 == What it does ==
 
-* Shows a banner with equal-weight "Accept all" and "Reject all" (or "Essentials only") buttons and a "Manage preferences" panel (Necessary / Analytics / Marketing). Nothing is pre-ticked.
+* Shows a banner with equal-weight "Accept all" and "Reject all" (or "Essentials only") buttons (in opt-out mode you can choose to colour only Accept) and a "Manage preferences" panel (Necessary / Analytics / Marketing). Nothing is pre-ticked.
 * Brand styling with a live preview: logo, colours, font, text size, button style, corner rounding, border, shadow, plus optional custom CSS.
 * Four layouts (bottom bar, bottom-left box, bottom-right box, centred box) and an optional "Require a choice" mode that greys out the site until the visitor picks an option. The policy page always stays readable.
 * Finds the tracking code already on the site (theme, Rank Math, header/footer plugins, PixelYourSite, Meta's plugin, GTM) and stops it running until that category is accepted. Your existing GA4 code stays where it is.
@@ -145,6 +147,10 @@ The plugin also switches off Google signals and ad personalisation in the tag it
 * Uninstalling the plugin deletes the table and all records. Download the CSV first if you need to keep them.
 
 == Changelog ==
+
+= 1.5.0 =
+* New button style "Only Accept coloured" for opt-out mode: Accept is filled, Reject / Essentials only is an outlined button of the same size. In opt-in mode the banner always keeps Accept and Reject the same.
+* Plugin author is now Masterplan Digital.
 
 = 1.4.2 =
 * "Cookie settings" links left over from other consent plugins (Cookie Notice, Complianz, CookieYes, Cookiebot, Borlabs, GDPR Cookie Compliance) now open this plugin's preferences, so existing footer links keep working after switching.

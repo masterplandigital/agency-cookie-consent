@@ -69,6 +69,9 @@ html.acc-locked, html.acc-locked body { overflow: hidden !important; }
 #acc-banner .acc__btn--secondary { background: transparent; color: inherit; }
 #acc-banner.acc--btn-outline .acc__btn--primary { background: transparent; color: var(--acc-text, #1d2327); }
 #acc-banner.acc--btn-outline .acc__btn--secondary { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
+/* Opt-out mode only (enforced server-side): Accept filled, Reject an outlined button of the same size. */
+#acc-banner.acc--btn-accept .acc__btn[data-acc="reject"],
+#acc-banner.acc--btn-accept #acc-prev-reject { background: transparent; color: inherit; }
 #acc-banner .acc__btn:hover { filter: brightness(.92); }
 #acc-banner .acc__btn:focus-visible,
 #acc-banner input:focus-visible + .acc__slider,
