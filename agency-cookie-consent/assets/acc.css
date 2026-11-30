@@ -43,7 +43,7 @@ html.acc-locked, html.acc-locked body { overflow: hidden !important; }
 
 #acc-banner .acc__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 #acc-banner.acc--box-left .acc__btn, #acc-banner.acc--box-right .acc__btn { flex: 1 1 100%; }
-#acc-banner.acc--modal .acc__btn { flex: 1 1 0; }
+#acc-banner.acc--modal .acc__btn { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
 
 #acc-banner .acc__btn {
 	-webkit-appearance: none;
