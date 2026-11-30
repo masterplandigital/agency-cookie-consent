@@ -17,6 +17,8 @@ class ACC_Settings {
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'admin_assets' ) );
+		add_action( 'update_option_' . ACC_OPTION, array( __CLASS__, 'purge_page_caches' ) );
+		add_action( 'add_option_' . ACC_OPTION, array( __CLASS__, 'purge_page_caches' ) );
 	}
 
 	/**
@@ -137,6 +139,32 @@ class ACC_Settings {
 		wp_enqueue_script( 'acc-admin', ACC_URL . 'assets/admin.js', array( 'jquery', 'wp-color-picker' ), ACC_VERSION, true );
 	}
 
+	/**
+	 * Cached pages contain the banner settings, so clear common page caches after a save.
+	 * Each call only runs if that caching plugin is installed.
+	 */
+	public static function purge_page_caches() {
+		if ( function_exists( 'rocket_clean_domain' ) ) {
+			rocket_clean_domain(); // WP Rocket.
+		}
+		if ( function_exists( 'w3tc_flush_all' ) ) {
+			w3tc_flush_all(); // W3 Total Cache.
+		}
+		if ( function_exists( 'wp_cache_clear_cache' ) ) {
+			wp_cache_clear_cache(); // WP Super Cache.
+		}
+		if ( function_exists( 'sg_cachepress_purge_cache' ) ) {
+			sg_cachepress_purge_cache(); // SiteGround Optimizer.
+		}
+		if ( class_exists( 'WpFastestCache' ) && method_exists( 'WpFastestCache', 'deleteCache' ) ) {
+			( new WpFastestCache() )->deleteCache( true ); // WP Fastest Cache.
+		}
+		do_action( 'litespeed_purge_all' ); // LiteSpeed Cache (no-op if not installed).
+		do_action( 'breeze_clear_all_cache' ); // Breeze (Cloudways).
+		do_action( 'wphb_clear_page_cache' ); // Hummingbird.
+		do_action( 'acc_settings_saved' );
+	}
+
 	/* ------------------------------------------------------------------ */
 	/* Sanitisation                                                        */
 	/* ------------------------------------------------------------------ */
@@ -165,7 +193,11 @@ class ACC_Settings {
 					unset( $decoded[ $key ] );
 				}
 				$input = array_merge( $input, $decoded );
-				add_settings_error( ACC_OPTION, 'acc_imported', __( 'Settings imported. Site-specific GA4 and Meta IDs were left unchanged.', 'agency-cookie-consent' ), 'updated' );
+				// WordPress can run this twice on a first save; only say it once.
+				if ( ! did_action( 'acc_settings_imported' ) ) {
+					add_settings_error( ACC_OPTION, 'acc_imported', __( 'Settings imported. Site-specific GA4 and Meta IDs were left unchanged.', 'agency-cookie-consent' ), 'updated' );
+					do_action( 'acc_settings_imported' );
+				}
 			} else {
 				add_settings_error( ACC_OPTION, 'acc_import_failed', __( 'Import failed: that is not valid JSON. No settings were imported.', 'agency-cookie-consent' ) );
 			}

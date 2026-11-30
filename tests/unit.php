@@ -80,5 +80,14 @@ wp_set_current_user( 1 );
 wp_delete_user( $editor );
 delete_option( ACC_OPTION );
 
+// Page caches are cleared after settings are saved.
+if ( ! function_exists( 'rocket_clean_domain' ) ) {
+	function rocket_clean_domain() { $GLOBALS['acc_test_rocket'] = ( $GLOBALS['acc_test_rocket'] ?? 0 ) + 1; }
+}
+$GLOBALS['acc_test_rocket'] = 0;
+update_option( ACC_OPTION, array_merge( ACC_Settings::get(), array( 'title' => 'Cache test ' . wp_rand() ) ) );
+check( $GLOBALS['acc_test_rocket'] >= 1, 'saving settings clears the WP Rocket cache' );
+delete_option( ACC_OPTION );
+
 echo $fail ? "$fail FAILURE(S)\n" : "ALL PASSED\n";
 exit( $fail ? 1 : 0 );

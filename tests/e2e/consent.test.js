@@ -37,7 +37,8 @@ const consentCookie = async ctx => {
   ok(btns[0][1] === btns[2][1] && btns[0][2] === btns[2][2], 'Reject and Accept look identical: ' + JSON.stringify(btns));
   await t.page.screenshot({ path: path.join(SHOTS, 'shot-desktop.png') });
 
-  // 2. Reject all.
+  // 2. Reject all (also removes analytics cookies left over from a previous banner).
+  await t.ctx.addCookies([{ name: '_ga', value: 'GA1.1.old', url: BASE }, { name: '_ga_OLD123', value: 'x', url: BASE }]);
   await t.page.click('[data-acc="reject"]');
   await t.page.waitForTimeout(800);
   ok(!(await t.page.isVisible('#acc-banner')), 'banner hides after reject');
@@ -45,6 +46,7 @@ const consentCookie = async ctx => {
   ok(t.hits.length === 0, 'still no tracker requests after reject');
   let c = await consentCookie(t.ctx);
   ok(c && c.a === false && c.m === false && c.v === 1, 'reject stored: ' + JSON.stringify(c));
+  ok(!(await t.ctx.cookies()).some(k => k.name.startsWith('_ga')), 'leftover _ga cookies from an old banner removed on "Reject all"');
   await t.page.reload({ waitUntil: 'networkidle' });
   ok(!(await t.page.isVisible('#acc-banner')) && t.hits.length === 0, 'reload after reject: no banner, no trackers');
   ok(t.errors.length === 0, 'no JS errors: ' + t.errors.join(' | '));
@@ -67,6 +69,8 @@ const consentCookie = async ctx => {
   await t.page.waitForTimeout(800);
   ok(!(await t.page.isVisible('#acc-banner')) && t.hits.some(u => u.includes('gtag/js')), 'return visit: trackers load without banner');
   ok(await t.page.evaluate(() => dataLayer.filter(e => e && e[0] === 'consent')[1][2].analytics_storage === 'granted'), 'return visit: granted before tags run');
+  const ev = await t.page.evaluate(() => { const i = dataLayer.findIndex(e => e && e.event === 'acc_consent_update' && e.acc_initial === true && e.acc_analytics === true); const g = dataLayer.findIndex(e => e && e.event === 'gtm.js'); return [i, g]; });
+  ok(ev[0] > -1 && ev[0] < ev[1], 'return visit: acc_consent_update sent to GTM before the container starts ' + JSON.stringify(ev));
 
   // 4. Withdraw analytics via footer link.
   await t.ctx.addCookies([{ name: '_ga', value: 'GA1.1.123', url: BASE }, { name: '_fbp', value: 'fb.1.2', url: BASE }]);

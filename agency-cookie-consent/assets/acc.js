@@ -1,4 +1,4 @@
-/*! Agency Cookie Consent 1.4.0 | GPL-2.0-or-later */
+/*! Agency Cookie Consent 1.4.1 | GPL-2.0-or-later */
 (function () {
 	'use strict';
 
@@ -177,22 +177,45 @@
 		});
 	}
 
+	// Tell Google Tag Manager the current consent state. Sent on every page (like most
+	// consent tools do) so GTM triggers on this event work for returning visitors too.
+	function pushConsentEvent(c, initial) {
+		window.dataLayer = window.dataLayer || [];
+		window.dataLayer.push({ event: 'acc_consent_update', acc_analytics: !!c.a, acc_marketing: !!c.m, acc_initial: !!initial });
+	}
+
+	var ANALYTICS_COOKIES = ['_ga', '_gid', '_gat', '_hj', '_clck', '_clsk'];
+	var MARKETING_COOKIES = ['_fbp', '_fbc', '_gcl', '_uet', '_ttp', '_pin'];
+
+	function hasCookie(prefixes) {
+		return document.cookie.split(';').some(function (pair) {
+			var name = pair.split('=')[0].trim();
+			return prefixes.some(function (p) { return name.indexOf(p) === 0; });
+		});
+	}
+
+	// Remove analytics / ad cookies left over from before (e.g. set under a previous banner).
+	function tidyCookies(c) {
+		if (!c.a && hasCookie(ANALYTICS_COOKIES)) { clearCookies(ANALYTICS_COOKIES); }
+		if (!c.m && hasCookie(MARKETING_COOKIES)) { clearCookies(MARKETING_COOKIES); }
+	}
+
 	function apply(c, prev) {
 		gtagUpdate(c);
-		window.dataLayer = window.dataLayer || [];
-		window.dataLayer.push({ event: 'acc_consent_update', acc_analytics: c.a, acc_marketing: c.m });
+		pushConsentEvent(c, false);
 		try {
 			document.dispatchEvent(new CustomEvent('acc:consent', { detail: c }));
 		} catch (e) { /* old browsers */ }
 
 		var withdrawn = prev && ((prev.a && !c.a) || (prev.m && !c.m));
 		if (withdrawn) {
-			if (prev.a && !c.a) { clearCookies(['_ga', '_gid', '_gat', '_hj', '_clck', '_clsk']); }
-			if (prev.m && !c.m) { clearCookies(['_fbp', '_fbc', '_gcl', '_uet', '_ttp', '_pin']); }
+			if (prev.a && !c.a) { clearCookies(ANALYTICS_COOKIES); }
+			if (prev.m && !c.m) { clearCookies(MARKETING_COOKIES); }
 			// Scripts that already ran cannot be unloaded, so reload cleanly.
 			location.reload();
 			return;
 		}
+		tidyCookies(c);
 		activate(c);
 	}
 
@@ -449,10 +472,12 @@
 	var existing = read();
 	if (existing) {
 		if (fab) { fab.hidden = false; }
+		pushConsentEvent(existing, true);
+		tidyCookies(existing);
 		activate(existing);
 	} else {
 		// Opt-out mode: analytics runs straight away; the banner explains it and offers the opt-out.
-		if (C.optOut) { activate(defaults()); }
+		if (C.optOut) { pushConsentEvent(defaults(), true); activate(defaults()); }
 		open(false);
 		lastFocus = null;
 	}

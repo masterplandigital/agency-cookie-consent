@@ -1,7 +1,7 @@
 === Agency Cookie Consent ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPL-2.0-or-later
 
 Self-hosted cookie consent for UK GDPR / PECR. Holds Google Analytics 4, Google Tag Manager and Meta Pixel back until the visitor opts in, with Google Consent Mode v2.
@@ -52,7 +52,13 @@ Scripts marked type="text/plain" are normally ignored by these tools, but exclud
 
 == Google Tag Manager ==
 
-If a site loads GA4 through a GTM container, the whole container waits for Analytics consent. Ads tags inside GTM still follow Consent Mode, so they stay restricted unless Marketing is accepted. GTM also receives a dataLayer event "acc_consent_update" with acc_analytics / acc_marketing values for triggers.
+If a site loads GA4 through a GTM container, the whole container waits for Analytics consent. Ads tags inside GTM still follow Consent Mode, so they stay restricted unless Marketing is accepted.
+
+GTM receives a dataLayer event, acc_consent_update, on every page once the visitor has chosen, and again whenever they change their choice. It carries acc_analytics and acc_marketing (true/false). Use it for triggers, for example "Custom Event = acc_consent_update, acc_marketing equals true" for a Meta or LinkedIn tag inside GTM.
+
+Moving from another cookie plugin? Check the GTM container and the site's head code for anything tied to the old plugin:
+* Triggers listening for the old plugin's event (for example cookie_consent_update): change them to acc_consent_update.
+* Consent Mode code that reads the old plugin's cookie (for example cookie_notice_accepted): remove it. This plugin sets Consent Mode itself.
 
 == Other trackers ==
 
@@ -138,6 +144,12 @@ The plugin also switches off Google signals and ad personalisation in the tag it
 * Uninstalling the plugin deletes the table and all records. Download the CSV first if you need to keep them.
 
 == Changelog ==
+
+= 1.4.1 =
+* Sends the acc_consent_update event to Google Tag Manager on every page for visitors who have chosen (and in opt-out mode), so GTM triggers on it work for returning visitors.
+* Removes analytics and ad cookies left over from a previous banner when a visitor chooses Essentials only.
+* Clears WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache, SiteGround, WP Fastest Cache, Breeze and Hummingbird page caches automatically after saving settings.
+* "Settings imported" message no longer shows twice.
 
 = 1.4.0 =
 * Compact layout on phones, with its own short message and a Phone view in the live preview.
