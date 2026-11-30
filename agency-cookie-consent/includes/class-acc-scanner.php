@@ -30,40 +30,16 @@ class ACC_Scanner {
 	/**
 	 * Known third parties: needle => [ provider key, display name, category, advice ].
 	 * Category is what the plugin treats it as; 'essential' and 'none' are informational.
+	 * Kept in data/known-third-parties.json: these are addresses to recognise on a page,
+	 * never anything the plugin loads.
 	 */
 	public static function known() {
-		return array(
-			'googletagmanager.com/gtag/js?id=aw-' => array( 'google_ads', 'Google Ads', 'marketing', '' ),
-			'googletagmanager.com/gtag/js'        => array( 'ga4', 'Google Analytics 4', 'analytics', '' ),
-			'googletagmanager.com/gtm.js'         => array( 'gtm', 'Google Tag Manager', 'analytics', 'Tags inside GTM cannot be seen by this scan. Make sure non-Google tags (Meta, LinkedIn, Hotjar…) in the container only fire on the acc_consent_update event when acc_marketing / acc_analytics is true.' ),
-			'google-analytics.com'                => array( 'ua', 'Google Analytics (old)', 'analytics', '' ),
-			'googleadservices.com'                => array( 'google_ads', 'Google Ads', 'marketing', '' ),
-			'doubleclick.net'                     => array( 'google_ads', 'Google Ads', 'marketing', '' ),
-			'connect.facebook.net'                => array( 'meta', 'Meta Pixel', 'marketing', '' ),
-			'fbq('                                => array( 'meta', 'Meta Pixel', 'marketing', '' ),
-			'facebook.com/tr'                     => array( 'meta', 'Meta Pixel', 'marketing', '' ),
-			'pixelyoursite'                       => array( 'meta', 'Meta Pixel (PixelYourSite)', 'marketing', '' ),
-			'static.hotjar.com'                   => array( 'hotjar', 'Hotjar', 'analytics', '' ),
-			'clarity.ms'                          => array( 'clarity', 'Microsoft Clarity', 'analytics', '' ),
-			'snap.licdn.com'                      => array( 'linkedin', 'LinkedIn Insight Tag', 'marketing', '' ),
-			'px.ads.linkedin.com'                 => array( 'linkedin', 'LinkedIn Insight Tag', 'marketing', '' ),
-			'analytics.tiktok.com'                => array( 'tiktok', 'TikTok Pixel', 'marketing', '' ),
-			's.pinimg.com/ct'                     => array( 'pinterest', 'Pinterest Tag', 'marketing', '' ),
-			'bat.bing.com'                        => array( 'bing', 'Microsoft Advertising (Bing)', 'marketing', '' ),
-			'hs-scripts.com'                      => array( 'hubspot', 'HubSpot tracking', 'marketing', 'Not blocked by default. Add "marketing: hs-scripts.com" under Extra scripts to block, or use HubSpot\'s own consent settings.' ),
-			'js.hs-analytics.net'                 => array( 'hubspot', 'HubSpot tracking', 'marketing', 'Not blocked by default. Add "marketing: hs-analytics.net" under Extra scripts to block.' ),
-			'embed.tawk.to'                       => array( 'tawk', 'Tawk.to live chat', 'none', 'Live chat widgets usually set cookies. Check the provider\'s cookie list and block it under Extra scripts if needed.' ),
-			'widget.intercom.io'                  => array( 'intercom', 'Intercom chat', 'none', 'Live chat widgets usually set cookies. Check the provider\'s cookie list and block it under Extra scripts if needed.' ),
-			'client.crisp.chat'                   => array( 'crisp', 'Crisp chat', 'none', 'Live chat widgets usually set cookies. Check the provider\'s cookie list.' ),
-			'google.com/recaptcha'                => array( 'recaptcha', 'Google reCAPTCHA', 'essential', 'Spam protection. Usually treated as essential for forms; list it in the cookie policy.' ),
-			'gstatic.com/recaptcha'               => array( 'recaptcha', 'Google reCAPTCHA', 'essential', 'Spam protection. Usually treated as essential for forms; list it in the cookie policy.' ),
-			'challenges.cloudflare.com'           => array( 'turnstile', 'Cloudflare Turnstile', 'essential', 'Spam protection; does not set tracking cookies.' ),
-			'fonts.googleapis.com'                => array( 'gfonts', 'Google Fonts', 'none', 'No cookies, but visitors\' IP addresses go to Google. Hosting fonts locally avoids this.' ),
-			'cdn.jsdelivr.net'                    => array( 'cdn', 'Public CDN (jsDelivr)', 'none', 'Code library; normally sets no cookies.' ),
-			'cdnjs.cloudflare.com'                => array( 'cdn', 'Public CDN (cdnjs)', 'none', 'Code library; normally sets no cookies.' ),
-			'ajax.googleapis.com'                 => array( 'cdn', 'Google Hosted Libraries', 'none', 'Code library; normally sets no cookies.' ),
-			'unpkg.com'                           => array( 'cdn', 'Public CDN (unpkg)', 'none', 'Code library; normally sets no cookies.' ),
-		);
+		static $known = null;
+		if ( null === $known ) {
+			$data  = wp_json_file_decode( ACC_DIR . 'data/known-third-parties.json', array( 'associative' => true ) );
+			$known = is_array( $data ) ? $data : array();
+		}
+		return $known;
 	}
 
 	public static function match_known( $haystack ) {

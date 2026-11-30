@@ -1,0 +1,182 @@
+{
+    "googletagmanager.com/gtag/js?id=aw-": [
+        "google_ads",
+        "Google Ads",
+        "marketing",
+        ""
+    ],
+    "googletagmanager.com/gtag/js": [
+        "ga4",
+        "Google Analytics 4",
+        "analytics",
+        ""
+    ],
+    "googletagmanager.com/gtm.js": [
+        "gtm",
+        "Google Tag Manager",
+        "analytics",
+        "Tags inside GTM cannot be seen by this scan. Make sure non-Google tags (Meta, LinkedIn, Hotjar…) in the container only fire on the acc_consent_update event when acc_marketing / acc_analytics is true."
+    ],
+    "google-analytics.com": [
+        "ua",
+        "Google Analytics (old)",
+        "analytics",
+        ""
+    ],
+    "googleadservices.com": [
+        "google_ads",
+        "Google Ads",
+        "marketing",
+        ""
+    ],
+    "doubleclick.net": [
+        "google_ads",
+        "Google Ads",
+        "marketing",
+        ""
+    ],
+    "connect.facebook.net": [
+        "meta",
+        "Meta Pixel",
+        "marketing",
+        ""
+    ],
+    "fbq(": [
+        "meta",
+        "Meta Pixel",
+        "marketing",
+        ""
+    ],
+    "facebook.com/tr": [
+        "meta",
+        "Meta Pixel",
+        "marketing",
+        ""
+    ],
+    "pixelyoursite": [
+        "meta",
+        "Meta Pixel (PixelYourSite)",
+        "marketing",
+        ""
+    ],
+    "static.hotjar.com": [
+        "hotjar",
+        "Hotjar",
+        "analytics",
+        ""
+    ],
+    "clarity.ms": [
+        "clarity",
+        "Microsoft Clarity",
+        "analytics",
+        ""
+    ],
+    "snap.licdn.com": [
+        "linkedin",
+        "LinkedIn Insight Tag",
+        "marketing",
+        ""
+    ],
+    "px.ads.linkedin.com": [
+        "linkedin",
+        "LinkedIn Insight Tag",
+        "marketing",
+        ""
+    ],
+    "analytics.tiktok.com": [
+        "tiktok",
+        "TikTok Pixel",
+        "marketing",
+        ""
+    ],
+    "s.pinimg.com/ct": [
+        "pinterest",
+        "Pinterest Tag",
+        "marketing",
+        ""
+    ],
+    "bat.bing.com": [
+        "bing",
+        "Microsoft Advertising (Bing)",
+        "marketing",
+        ""
+    ],
+    "hs-scripts.com": [
+        "hubspot",
+        "HubSpot tracking",
+        "marketing",
+        "Not blocked by default. Add \"marketing: hs-scripts.com\" under Extra scripts to block, or use HubSpot's own consent settings."
+    ],
+    "js.hs-analytics.net": [
+        "hubspot",
+        "HubSpot tracking",
+        "marketing",
+        "Not blocked by default. Add \"marketing: hs-analytics.net\" under Extra scripts to block."
+    ],
+    "embed.tawk.to": [
+        "tawk",
+        "Tawk.to live chat",
+        "none",
+        "Live chat widgets usually set cookies. Check the provider's cookie list and block it under Extra scripts if needed."
+    ],
+    "widget.intercom.io": [
+        "intercom",
+        "Intercom chat",
+        "none",
+        "Live chat widgets usually set cookies. Check the provider's cookie list and block it under Extra scripts if needed."
+    ],
+    "client.crisp.chat": [
+        "crisp",
+        "Crisp chat",
+        "none",
+        "Live chat widgets usually set cookies. Check the provider's cookie list."
+    ],
+    "google.com/recaptcha": [
+        "recaptcha",
+        "Google reCAPTCHA",
+        "essential",
+        "Spam protection. Usually treated as essential for forms; list it in the cookie policy."
+    ],
+    "gstatic.com/recaptcha": [
+        "recaptcha",
+        "Google reCAPTCHA",
+        "essential",
+        "Spam protection. Usually treated as essential for forms; list it in the cookie policy."
+    ],
+    "challenges.cloudflare.com": [
+        "turnstile",
+        "Cloudflare Turnstile",
+        "essential",
+        "Spam protection; does not set tracking cookies."
+    ],
+    "fonts.googleapis.com": [
+        "gfonts",
+        "Google Fonts",
+        "none",
+        "No cookies, but visitors' IP addresses go to Google. Hosting fonts locally avoids this."
+    ],
+    "cdn.jsdelivr.net": [
+        "cdn",
+        "Public CDN (jsDelivr)",
+        "none",
+        "Code library; normally sets no cookies."
+    ],
+    "cdnjs.cloudflare.com": [
+        "cdn",
+        "Public CDN (cdnjs)",
+        "none",
+        "Code library; normally sets no cookies."
+    ],
+    "ajax.googleapis.com": [
+        "cdn",
+        "Google Hosted Libraries",
+        "none",
+        "Code library; normally sets no cookies."
+    ],
+    "unpkg.com": [
+        "cdn",
+        "Public CDN (unpkg)",
+        "none",
+        "Code library; normally sets no cookies."
+    ]
+}
