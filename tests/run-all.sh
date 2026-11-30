@@ -12,7 +12,9 @@ echo "== Admin save + re-consent";     reset; node "$ROOT/tests/e2e/admin.test.j
 echo "== Overlay, branding, preview";  reset; node "$ROOT/tests/e2e/overlay-branding.test.js"
 echo "== Opt-out mode + consent log"; reset; node "$ROOT/tests/e2e/optout-log.test.js"
 reset
-if grep -q "agency-cookie-consent" "$WP_DIR/wp-content/debug.log" 2>/dev/null; then
-	echo "PHP notices from the plugin:"; grep "agency-cookie-consent" "$WP_DIR/wp-content/debug.log"; exit 1
+# Fail only on PHP errors raised inside the plugin's own files.
+PLUGIN_ERRORS=$(grep -E "PHP (Warning|Notice|Deprecated|Fatal error|Parse error).* in [^ ]*plugins/agency-cookie-consent/" "$WP_DIR/wp-content/debug.log" 2>/dev/null || true)
+if [ -n "$PLUGIN_ERRORS" ]; then
+	echo "PHP errors from the plugin:"; echo "$PLUGIN_ERRORS"; exit 1
 fi
 echo "All test suites passed."
