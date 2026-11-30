@@ -76,6 +76,9 @@ const consentCookie = async ctx => {
   await t.ctx.addCookies([{ name: '_ga', value: 'GA1.1.123', url: BASE }, { name: '_fbp', value: 'fb.1.2', url: BASE }]);
   await t.page.click('#footer-cookie-link');
   ok(await t.page.isVisible('#acc-prefs'), 'footer link opens preferences');
+  await t.page.keyboard.press('Escape');
+  await t.page.click('#old-cn-link');
+  ok(await t.page.isVisible('#acc-prefs') && !t.page.url().endsWith('#'), 'old Cookie Notice "Cookie settings" link opens preferences too');
   ok(await t.page.isChecked('#acc-cat-analytics') && await t.page.isChecked('#acc-cat-marketing'), 'toggles reflect current consent');
   await t.page.uncheck('#acc-cat-analytics', { force: true });
   await t.page.uncheck('#acc-cat-marketing', { force: true });

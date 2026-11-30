@@ -1,7 +1,7 @@
 === Agency Cookie Consent ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPL-2.0-or-later
 
 Self-hosted cookie consent for UK GDPR / PECR. Holds Google Analytics 4, Google Tag Manager and Meta Pixel back until the visitor opts in, with Google Consent Mode v2.
@@ -77,6 +77,7 @@ Any of these reopens the cookie preferences:
 * Elementor: any Button, Text or Icon List link set to #cookie-settings.
 * Shortcode: [cookie_settings] or [cookie_settings label="Manage cookies"].
 * The floating cookie button (Behaviour tab).
+* Footer links left over from Cookie Notice (class cn-revoke-cookie), Complianz, CookieYes, Cookiebot, Borlabs or GDPR Cookie Compliance also work, with no changes needed.
 
 == Videos and maps ==
 
@@ -144,6 +145,9 @@ The plugin also switches off Google signals and ad personalisation in the tag it
 * Uninstalling the plugin deletes the table and all records. Download the CSV first if you need to keep them.
 
 == Changelog ==
+
+= 1.4.2 =
+* "Cookie settings" links left over from other consent plugins (Cookie Notice, Complianz, CookieYes, Cookiebot, Borlabs, GDPR Cookie Compliance) now open this plugin's preferences, so existing footer links keep working after switching.
 
 = 1.4.1 =
 * Sends the acc_consent_update event to Google Tag Manager on every page for visitors who have chosen (and in opt-out mode), so GTM triggers on it work for returning visitors.

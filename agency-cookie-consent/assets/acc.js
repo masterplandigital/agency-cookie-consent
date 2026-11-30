@@ -1,4 +1,4 @@
-/*! Agency Cookie Consent 1.4.1 | GPL-2.0-or-later */
+/*! Agency Cookie Consent 1.4.2 | GPL-2.0-or-later */
 (function () {
 	'use strict';
 
@@ -462,8 +462,13 @@
 	build();
 
 	// Links to #cookie-settings, or anything with class "acc-open-settings", reopen preferences.
+	// Also the "cookie settings" link classes of other consent plugins, so footer links
+	// left over from a previous banner (Cookie Notice, Complianz, CookieYes, Cookiebot…) keep working.
+	var OPENERS = 'a[href$="#cookie-settings"], .acc-open-settings, .cn-revoke-cookie, .cn-revoke-inline, ' +
+		'.cmplz-show-banner, .cmplz-manage-consent, .cky-banner-element, .cli_settings_button, ' +
+		'a[href*="javascript:Cookiebot.renew"], .cookiebot-renew, .borlabs-cookie-preference, .moove-gdpr-infobar-settings-btn';
 	document.addEventListener('click', function (e) {
-		var a = e.target.closest ? e.target.closest('a[href$="#cookie-settings"], .acc-open-settings') : null;
+		var a = e.target.closest ? e.target.closest(OPENERS) : null;
 		if (!a) { return; }
 		e.preventDefault();
 		open(true);
