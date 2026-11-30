@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const path = require('path');
+const login = require('./login');
 const BASE = process.env.WP_BASE || 'http://127.0.0.1:8899/';
 const SHOTS = process.env.SHOTS_DIR || path.join(__dirname, '..', 'screenshots');
 require('fs').mkdirSync(SHOTS, { recursive: true });
@@ -77,10 +78,7 @@ const PHONE = { width: 390, height: 844 };
   // Admin phone preview.
   reset({});
   t = await fresh({ width: 1500, height: 1000 });
-  await t.page.goto(BASE + 'wp-login.php');
-  await t.page.fill('#user_login', 'admin');
-  await t.page.fill('#user_pass', 'adminpass');
-  await Promise.all([t.page.waitForNavigation(), t.page.click('#wp-submit')]);
+  await login(t.page, BASE);
   await t.page.goto(BASE + 'wp-admin/options-general.php?page=agency-cookie-consent#behaviour');
   await t.page.click('[data-acc-device="phone"]');
   ok(await t.page.$eval('#acc-preview-stage', e => e.classList.contains('is-phone')) && await t.page.$eval('#acc-banner', e => e.classList.contains('acc--is-compact')), 'admin: Phone button shows the compact layout in the preview');

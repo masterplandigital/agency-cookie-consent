@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const path = require('path');
+const login = require('./login');
 const BASE = process.env.WP_BASE || 'http://127.0.0.1:8899/';
 const SHOTS = process.env.SHOTS_DIR || path.join(__dirname, '..', 'screenshots');
 require('fs').mkdirSync(SHOTS, { recursive: true });
@@ -108,10 +109,7 @@ const helper = (...a) => php(path.join(__dirname, '..', 'log-helper.php'), ...a)
   /* ---------- Admin: scan tab + conflict warning ---------- */
   helper('stub-conflict', 'on');
   t = await fresh();
-  await t.page.goto(BASE + 'wp-login.php');
-  await t.page.fill('#user_login', 'admin');
-  await t.page.fill('#user_pass', 'adminpass');
-  await Promise.all([t.page.waitForNavigation(), t.page.click('#wp-submit')]);
+  await login(t.page, BASE);
   await t.page.goto(BASE + 'wp-admin/options-general.php?page=agency-cookie-consent#scan');
   ok((await t.page.textContent('.acc-conflict-notice')).includes('Cookie Notice'), 'warning shown while another cookie plugin is active');
   ok(await t.page.isVisible('#acc-tab-scan'), 'Scan & cookie list tab shows');

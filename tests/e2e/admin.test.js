@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const BASE = process.env.WP_BASE || 'http://127.0.0.1:8899/';
 const path = require('path');
+const login = require('./login');
 const SHOTS = process.env.SHOTS_DIR || path.join(__dirname, '..', 'screenshots');
 require('fs').mkdirSync(SHOTS, { recursive: true });
 let failures = 0;
@@ -19,10 +20,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) failure
   await page.click('[data-acc="accept"]');
 
   // Admin logs in and saves via the real settings form.
-  await page.goto(BASE + 'wp-login.php');
-  await page.fill('#user_login', 'admin');
-  await page.fill('#user_pass', 'adminpass');
-  await Promise.all([page.waitForNavigation(), page.click('#wp-submit')]);
+  await login(page, BASE);
   await page.goto(BASE + 'wp-admin/options-general.php?page=agency-cookie-consent');
   await page.fill('#acc_ga4_id', 'G-OPTIONAL1');
   await page.click('[data-acc-tab="text"]');

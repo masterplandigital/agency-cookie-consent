@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const path = require('path');
+const login = require('./login');
 const BASE = process.env.WP_BASE || 'http://127.0.0.1:8899/';
 const AJAX = BASE + 'wp-admin/admin-ajax.php';
 let failures = 0;
@@ -120,10 +121,7 @@ const post = (fields, headers) => fetch(AJAX, { method: 'POST', body: new URLSea
   t = await fresh();
   const anon = await t.page.request.get(BASE + 'wp-admin/admin-post.php?action=acc_export');
   ok(!(await anon.text()).includes('consent_id'), 'export not available when logged out');
-  await t.page.goto(BASE + 'wp-login.php');
-  await t.page.fill('#user_login', 'admin');
-  await t.page.fill('#user_pass', 'adminpass');
-  await Promise.all([t.page.waitForNavigation(), t.page.click('#wp-submit')]);
+  await login(t.page, BASE);
   const noNonce = await t.page.request.get(BASE + 'wp-admin/admin-post.php?action=acc_export');
   ok(noNonce.status() === 403 || !(await noNonce.text()).includes('consent_id'), 'export refused without a valid nonce');
   await t.page.goto(BASE + 'wp-admin/options-general.php?page=agency-cookie-consent#log');
