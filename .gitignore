@@ -1,0 +1,4 @@
+wp/
+dist/
+node_modules/
+tests/screenshots/

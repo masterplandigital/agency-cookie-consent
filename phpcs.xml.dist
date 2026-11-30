@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<ruleset name="ACC">
+  <arg name="extensions" value="php"/>
+  <rule ref="WordPress-Extra"/>
+  <rule ref="WordPress.Security"/>
+  <rule ref="WordPress.DB"/>
+  <rule ref="WordPress.WP.I18n"><properties><property name="text_domain" type="array"><element value="agency-cookie-consent"/></property></properties></rule>
+  <rule ref="WordPress.WP.EnqueuedResourceParameters"/>
+</ruleset>

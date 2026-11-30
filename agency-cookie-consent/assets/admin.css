@@ -1,0 +1,47 @@
+/* Agency Cookie Consent – settings screen */
+.acc-admin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 520px); gap: 28px; align-items: start; }
+.acc-admin__preview { position: sticky; top: 46px; }
+.acc-admin__preview h2 { margin-top: 1em; }
+.acc-tabs { margin-bottom: 0; }
+.js .acc-tab-panel { display: none; }
+.js .acc-tab-panel.is-active { display: block; }
+
+.acc-preview-stage {
+	position: relative;
+	min-height: 380px;
+	padding: 18px;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+	background: #f6f7f7;
+	overflow: hidden;
+	display: flex;
+	align-items: flex-end;
+}
+.acc-preview-stage.is-modal { align-items: center; }
+.acc-preview-page { position: absolute; inset: 18px; display: grid; gap: 12px; align-content: start; }
+.acc-preview-page span { display: block; height: 14px; border-radius: 7px; background: #dcdcde; }
+.acc-preview-page span:first-child { height: 34px; width: 60%; }
+.acc-preview-page span:nth-child(3) { width: 80%; }
+.acc-preview-stage .acc-overlay { position: absolute !important; z-index: 1 !important; }
+
+#acc-banner.acc--preview {
+	position: relative !important;
+	inset: auto !important;
+	transform: none !important;
+	z-index: 2 !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	max-height: none !important;
+}
+#acc-banner.acc--preview.acc--box-left,
+#acc-banner.acc--preview.acc--box-right { width: 300px !important; }
+#acc-banner.acc--preview.acc--box-right { margin-left: auto; }
+#acc-banner.acc--preview.acc--modal { width: 92% !important; margin: 0 auto; }
+#acc-banner.acc--preview .acc__btn { min-width: 0; flex: 1 1 auto; }
+
+.acc-colour-wrap .wp-picker-container { display: inline-block; }
+
+@media (max-width: 1280px) {
+	.acc-admin { grid-template-columns: 1fr; }
+	.acc-admin__preview { position: static; order: -1; }
+}
