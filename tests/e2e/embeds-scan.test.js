@@ -28,7 +28,8 @@ const helper = (...a) => php(path.join(__dirname, '..', 'log-helper.php'), ...a)
   reset({});
   let t = await fresh();
   await t.page.goto(BASE, { waitUntil: 'networkidle' });
-  ok(embedHits(t.hits).length === 0, 'no YouTube, Vimeo or Maps requests before consent');
+  const before = await t.page.$$eval('#yt, #map, #vimeo', fs => fs.map(f => f.getAttribute('src')));
+  ok(embedHits(t.hits).length === 0 && before.every(x => !x), 'no YouTube, Vimeo or Maps requests before consent');
   const yt = t.page.frameLocator('#yt');
   ok((await yt.locator('p').textContent()).includes('hosted by YouTube'), 'YouTube placeholder explains who hosts the video');
   ok((await t.page.frameLocator('#map').locator('button').textContent()) === 'Load map', 'Maps placeholder offers "Load map"');
@@ -41,7 +42,8 @@ const helper = (...a) => php(path.join(__dirname, '..', 'log-helper.php'), ...a)
   await t.page.waitForTimeout(600);
   const ytSrc = await t.page.getAttribute('#yt', 'src');
   ok(ytSrc && ytSrc.startsWith('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'), 'clicking "Load video" loads that video in privacy-enhanced mode');
-  ok(embedHits(t.hits).length === 1 && !t.hits.some(u => u.includes('vimeo') || u.includes('maps')), 'only the clicked embed loads');
+  const others = await t.page.$$eval('#map, #vimeo', fs => fs.map(f => [f.getAttribute('src'), f.hasAttribute('data-acc-src')]));
+  ok(others.every(x => !x[0] && x[1]) && !t.hits.some(u => u.includes('vimeo') || u.includes('maps')), 'only the clicked embed loads');
   await t.page.frameLocator('#map').locator('#acc-settings').click();
   ok(await t.page.isVisible('#acc-prefs'), '"Cookie settings" inside a placeholder opens the preferences');
   await t.page.keyboard.press('Escape');
@@ -52,10 +54,14 @@ const helper = (...a) => php(path.join(__dirname, '..', 'log-helper.php'), ...a)
   await t.page.goto(BASE, { waitUntil: 'networkidle' });
   await t.page.click('[data-acc="accept"]');
   await t.page.waitForTimeout(1000);
-  ok(t.hits.some(u => u.startsWith('https://www.youtube.com/embed/')) && t.hits.some(u => u.includes('player.vimeo.com')) && t.hits.some(u => u.includes('google.com/maps')), 'accepting marketing loads all embeds normally');
-  t.hits.length = 0;
+  // Check what the plugin controls (each iframe gets its real address back), not network timing:
+  // browsers deliberately delay off-screen iframes marked loading="lazy".
+  const srcs = () => t.page.$$eval('#yt, #map, #vimeo', fs => fs.map(f => [f.getAttribute('src') || '', f.hasAttribute('srcdoc'), f.hasAttribute('data-acc-src')]));
+  let s1 = await srcs();
+  ok(s1[0][0].startsWith('https://www.youtube.com/embed/') && s1[1][0].includes('google.com/maps') && s1[2][0].includes('player.vimeo.com') && s1.every(x => !x[1] && !x[2]), 'accepting marketing loads all embeds normally');
   await t.page.reload({ waitUntil: 'networkidle' });
-  ok(embedHits(t.hits).length === 3, 'return visit with marketing consent: embeds load straight away');
+  s1 = await srcs();
+  ok(s1.every(x => x[0].startsWith('https://') && !x[1] && !x[2]), 'return visit with marketing consent: embeds load straight away');
   await t.ctx.close();
 
   reset({ block_embeds: 0 });
