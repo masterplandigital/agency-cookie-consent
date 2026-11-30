@@ -232,7 +232,7 @@ class ACC_Blocker {
 			}
 		}
 
-		// Inline gtag configuration, e.g. gtag('config', 'G-XXXX') or gtag("js", new Date()).
+		// Inline gtag set-up that calls the "config" or "js" command with a GA4 or Ads ID.
 		if ( '' === $src && preg_match( '/gtag\s*\(\s*[\'"](config|js)[\'"]/i', $content ) ) {
 			return preg_match( '/gtag\s*\(\s*[\'"]config[\'"]\s*,\s*[\'"](AW|DC)-/i', $content ) && ! preg_match( '/[\'"]G-[A-Z0-9]+[\'"]/i', $content ) ? 'marketing' : 'analytics';
 		}
