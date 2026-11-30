@@ -134,6 +134,7 @@ class ACC_Frontend {
 			'showMarketing' => (bool) $s['show_marketing'],
 			'floating'      => (bool) $s['floating_button'],
 			'requireChoice' => (bool) $s['require_choice'],
+			'compact'       => (bool) $s['mobile_compact'],
 			'buttonStyle'   => $s['button_style'],
 			'logoUrl'       => $s['logo_url'] ? esc_url_raw( $s['logo_url'] ) : '',
 			'siteName'      => wp_strip_all_tags( get_bloginfo( 'name' ) ),
@@ -141,6 +142,7 @@ class ACC_Frontend {
 			'text'          => array(
 				'title'         => $text['title'],
 				'message'       => $text['message'],
+				'messageShort'  => $text['messageShort'],
 				'accept'        => $text['accept'],
 				'reject'        => $text['reject'],
 				'manage'        => $text['manage'],

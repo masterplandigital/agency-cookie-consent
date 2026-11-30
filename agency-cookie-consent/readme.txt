@@ -1,7 +1,7 @@
 === Agency Cookie Consent ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPL-2.0-or-later
 
 Self-hosted cookie consent for UK GDPR / PECR. Holds Google Analytics 4, Google Tag Manager and Meta Pixel back until the visitor opts in, with Google Consent Mode v2.
@@ -59,6 +59,10 @@ If a site loads GA4 through a GTM container, the whole container waits for Analy
 Hotjar, Microsoft Clarity, LinkedIn, TikTok, Pinterest, Bing and Google Ads are blocked by default. Add anything else under "Extra scripts to block", one per line, for example:
   marketing: static.ads-twitter.com
   analytics: plausible.io
+
+== Phones ==
+
+On screens 640px wide or less, the banner switches to a compact layout (Behaviour tab → "Compact layout on phones", on by default): a one or two-line message, no logo, "Essentials only" and "Accept all" side by side at the same size, and "Manage preferences" as a text link underneath. It covers about a quarter of the screen instead of half. Edit the short wording on the Text tab, and use the Phone button above the live preview to check it.
 
 == "Cookie settings" link in the footer ==
 
@@ -134,6 +138,10 @@ The plugin also switches off Google signals and ad personalisation in the tag it
 * Uninstalling the plugin deletes the table and all records. Download the CSV first if you need to keep them.
 
 == Changelog ==
+
+= 1.4.0 =
+* Compact layout on phones, with its own short message and a Phone view in the live preview.
+* Automatic button text colour prefers white whenever it meets WCAG AA contrast.
 
 = 1.3.0 =
 * YouTube, Vimeo and Google Maps embeds held back until consent, with click-to-load notices that keep the page layout.

@@ -23,9 +23,15 @@
 			x = parseInt(x, 16) / 255;
 			return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
 		});
-		return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.179 ? '#000000' : '#ffffff';
+		var l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+		return 1.05 / (l + 0.05) >= 4.5 ? '#ffffff' : '#000000'; // prefer white when it meets WCAG AA
 	}
 	function setText(id, text) { var e = document.getElementById(id); if (e) { e.textContent = text; } }
+
+	function stageDevice() {
+		var b = document.querySelector('.acc-device.is-active');
+		return b ? b.getAttribute('data-acc-device') : 'desktop';
+	}
 
 	function update() {
 		var banner = document.getElementById('acc-banner');
@@ -58,13 +64,18 @@
 		setText('acc-preview-custom', val('custom_css').replace(/</g, '').replace(/@import[^;]*;?/gi, ''));
 
 		var pos = val('position') || 'bar';
-		banner.className = 'acc acc--preview acc--' + pos + ' acc--btn-' + (val('button_style') || 'filled');
+		var phone = stageDevice() === 'phone';
+		banner.className = 'acc acc--preview acc--' + pos + ' acc--btn-' + (val('button_style') || 'filled') +
+			(phone && val('mobile_compact') ? ' acc--is-compact' : '');
 		var stage = document.getElementById('acc-preview-stage');
 		stage.classList.toggle('is-modal', pos === 'modal');
+		stage.classList.toggle('is-phone', phone);
 		document.getElementById('acc-overlay').hidden = !(pos === 'modal' || val('require_choice'));
 
 		setText('acc-prev-title', val('title'));
-		setText('acc-prev-message', val('analytics_mode') === 'optout' ? val('message_optout') : val('message'));
+		var optout = val('analytics_mode') === 'optout';
+		setText('acc-prev-message', optout ? val('message_optout') : val('message'));
+		setText('acc-prev-message-short', optout ? val('message_short_optout') : val('message_short'));
 		setText('acc-prev-accept', val('accept_label'));
 		setText('acc-prev-reject', val('reject_label'));
 		setText('acc-prev-manage', val('manage_label'));
@@ -135,6 +146,12 @@
 		}
 		$('#acc-log-search-go').on('click', searchLog);
 		$('#acc-log-search').on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); searchLog(); } });
+
+		$('.acc-device').on('click', function () {
+			$('.acc-device').removeClass('is-active').attr('aria-pressed', 'false');
+			$(this).addClass('is-active').attr('aria-pressed', 'true');
+			update();
+		});
 
 		$(document).on('input change', '[data-acc-field]', update);
 		update();

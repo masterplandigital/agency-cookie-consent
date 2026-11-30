@@ -64,3 +64,12 @@
 .acc-cookie-preview { max-width: 1000px; margin: 8px 0 16px; background: #fff; border: 1px solid #dcdcde; padding: 6px 12px; }
 .acc-cookie-preview table { border-collapse: collapse; width: 100%; }
 .acc-cookie-preview th, .acc-cookie-preview td { text-align: left; border-bottom: 1px solid #f0f0f1; padding: 6px 8px; vertical-align: top; }
+
+.acc-preview-devices { margin: 0 0 8px; }
+.acc-device.is-active { background: #2271b1; border-color: #2271b1; color: #fff; }
+.acc-preview-stage.is-phone { max-width: 390px; min-height: 640px; margin: 0 auto; border-radius: 22px; padding: 10px; }
+.acc-preview-stage.is-phone .acc-preview-page { inset: 10px; }
+#acc-banner.acc--preview.acc--is-compact,
+.acc-preview-stage.is-phone #acc-banner.acc--preview { width: 100% !important; margin: 0; }
+.acc-preview-stage.is-phone #acc-banner.acc--preview .acc__btn--primary { flex: 1 1 0; }
+.acc-preview-stage.is-phone #acc-banner.acc--preview:not(.acc--is-compact) .acc__btn { flex: 1 1 100%; }

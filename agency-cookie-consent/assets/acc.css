@@ -1,4 +1,4 @@
-/*! Agency Cookie Consent 1.2.0 */
+/*! Agency Cookie Consent 1.4.0 */
 #acc-banner, #acc-banner *, #acc-fab { box-sizing: border-box; }
 #acc-banner[hidden], #acc-banner [hidden], #acc-fab[hidden], #acc-overlay[hidden] { display: none !important; }
 
@@ -128,3 +128,19 @@ html.acc-locked, html.acc-locked body { overflow: hidden !important; }
 .acc-cookie-table { width: 100%; border-collapse: collapse; margin: 0 0 1.5em; }
 .acc-cookie-table th, .acc-cookie-table td { text-align: left; vertical-align: top; padding: .5em .6em; border-bottom: 1px solid rgba(127, 127, 127, .3); }
 .acc-cookie-table code { word-break: break-word; }
+
+/* Compact layout on phones (class set by acc.js when the screen is 640px or narrower). */
+#acc-banner .acc__msg-short { display: none; }
+#acc-banner.acc--is-compact .acc__msg-full { display: none; }
+#acc-banner.acc--is-compact .acc__msg-short { display: inline; }
+#acc-banner.acc--is-compact .acc__logo { display: none; }
+#acc-banner.acc--is-compact .acc__inner { padding: 14px 16px 10px; }
+#acc-banner.acc--is-compact .acc__title { font-size: 1.05em; margin-bottom: 4px; }
+#acc-banner.acc--is-compact .acc__msg { font-size: .9em; margin-bottom: 12px; }
+#acc-banner.acc--is-compact .acc__actions { gap: 8px; }
+/* Essentials only and Accept all: same size, side by side. */
+#acc-banner.acc--is-compact .acc__btn--primary { flex: 1 1 0; min-width: 0; padding: 10px 8px; white-space: normal; }
+/* Manage preferences becomes a text link underneath. */
+#acc-banner.acc--is-compact .acc__btn--secondary { order: 3; flex: 1 1 100%; min-height: 36px; padding: 6px; border-color: transparent; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+/* Once preferences are open, "Save preferences" is a proper button again. */
+#acc-banner.acc--is-compact.acc--prefs-open .acc__btn--secondary { min-height: 44px; border-color: var(--acc-primary, #1f4fd1); text-decoration: none; font-weight: 600; }

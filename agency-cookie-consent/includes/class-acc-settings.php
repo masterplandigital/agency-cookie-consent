@@ -50,6 +50,9 @@ class ACC_Settings {
 			'marketing_desc'        => 'Used to measure and improve our advertising (for example Meta / Facebook).',
 			'message_optout'        => 'We use essential cookies to make this site work, and analytics cookies (Google Analytics) to count visits and see how the site is used so we can improve it. Analytics data is only used to improve this site, never for advertising. You can switch analytics off at any time.',
 			'analytics_desc_optout' => 'Counts visits and shows how the site is used (Google Analytics), only so we can improve it. Switched on unless you turn it off.',
+			'message_short'         => 'We use essential cookies, and with your permission analytics and marketing cookies to improve the site and measure our advertising.',
+			'message_short_optout'  => 'We use essential cookies, and analytics cookies to improve the site. You can switch analytics off at any time.',
+			'mobile_compact'        => 1,
 			'privacy_url'           => '',
 			'privacy_label'         => 'Cookie & privacy policy',
 			// Design.
@@ -172,7 +175,7 @@ class ACC_Settings {
 		$old = self::get();
 		$out = array();
 
-		foreach ( array( 'enabled', 'show_marketing', 'floating_button', 'auto_block', 'shadow', 'require_choice', 'log_enabled', 'block_embeds' ) as $key ) {
+		foreach ( array( 'enabled', 'show_marketing', 'floating_button', 'auto_block', 'shadow', 'require_choice', 'log_enabled', 'block_embeds', 'mobile_compact' ) as $key ) {
 			$out[ $key ] = empty( $input[ $key ] ) ? 0 : 1;
 		}
 
@@ -240,6 +243,11 @@ class ACC_Settings {
 		$out['meta_pixel_id'] = $pixel;
 
 		$out['custom_patterns'] = self::sanitize_patterns( $input['custom_patterns'] ?? '' );
+
+		foreach ( array( 'message_short', 'message_short_optout' ) as $key ) {
+			$val         = isset( $input[ $key ] ) ? sanitize_textarea_field( $input[ $key ] ) : '';
+			$out[ $key ] = '' !== $val ? mb_substr( $val, 0, 300 ) : $d[ $key ];
+		}
 
 		$out['custom_cookies'] = ACC_Cookies::sanitize_custom( $input['custom_cookies'] ?? '' );
 
@@ -311,6 +319,7 @@ class ACC_Settings {
 			'mode'          => $opt_out ? 'optout' : 'consent',
 			'title'         => $s['title'],
 			'message'       => $opt_out ? $s['message_optout'] : $s['message'],
+			'messageShort'  => $s['mobile_compact'] ? ( $opt_out ? $s['message_short_optout'] : $s['message_short'] ) : '',
 			'accept'        => $s['accept_label'],
 			'reject'        => $s['reject_label'],
 			'manage'        => $s['manage_label'],
@@ -344,7 +353,8 @@ class ACC_Settings {
 			$rgb
 		);
 		$l   = 0.2126 * $lum[0] + 0.7152 * $lum[1] + 0.0722 * $lum[2];
-		return $l > 0.179 ? '#000000' : '#ffffff';
+		// Prefer white (what most brands use on coloured buttons) whenever it meets WCAG AA (4.5:1).
+		return ( 1.05 / ( $l + 0.05 ) ) >= 4.5 ? '#ffffff' : '#000000';
 	}
 
 	/**
@@ -485,7 +495,7 @@ class ACC_Settings {
 				<div class="acc__inner">
 					<img class="acc__logo" id="acc-prev-logo" alt="" src="<?php echo esc_url( $s['logo_url'] ); ?>" <?php echo $s['logo_url'] ? '' : 'hidden'; ?> />
 					<p class="acc__title" id="acc-prev-title"><?php echo esc_html( $s['title'] ); ?></p>
-					<p class="acc__msg"><span id="acc-prev-message"><?php echo esc_html( $s['message'] ); ?></span> <a class="acc__link" id="acc-prev-privacy" href="#" <?php echo $url ? '' : 'hidden'; ?>><?php echo esc_html( $s['privacy_label'] ); ?></a></p>
+					<p class="acc__msg"><span class="acc__msg-full" id="acc-prev-message"><?php echo esc_html( $s['message'] ); ?></span><span class="acc__msg-short" id="acc-prev-message-short"><?php echo esc_html( $s['message_short'] ); ?></span> <a class="acc__link" id="acc-prev-privacy" href="#" <?php echo $url ? '' : 'hidden'; ?>><?php echo esc_html( $s['privacy_label'] ); ?></a></p>
 					<div class="acc__actions">
 						<button type="button" class="acc__btn acc__btn--primary" id="acc-prev-reject"><?php echo esc_html( $s['reject_label'] ); ?></button>
 						<button type="button" class="acc__btn acc__btn--secondary" id="acc-prev-manage"><?php echo esc_html( $s['manage_label'] ); ?></button>
@@ -783,6 +793,21 @@ class ACC_Settings {
 						__( 'Used when Google Analytics mode is opt-out. It must say analytics is on and that visitors can switch it off.', 'agency-cookie-consent' )
 					);
 					self::row(
+						__( 'Short message for phones', 'agency-cookie-consent' ),
+						'message_short',
+						function () use ( $s ) {
+							self::textarea( $s, 'message_short', 2 );
+						},
+						__( 'Shown on phones in the compact layout (opt-in mode). Keep it to one or two lines, and name what optional cookies are for. The full details are under "Manage preferences" and in the policy link.', 'agency-cookie-consent' )
+					);
+					self::row(
+						__( 'Short message for phones (opt-out mode)', 'agency-cookie-consent' ),
+						'message_short_optout',
+						function () use ( $s ) {
+							self::textarea( $s, 'message_short_optout', 2 );
+						}
+					);
+					self::row(
 						__( 'Accept button', 'agency-cookie-consent' ),
 						'accept_label',
 						function () use ( $s ) {
@@ -915,6 +940,14 @@ class ACC_Settings {
 						}
 					);
 					self::row(
+						__( 'Compact layout on phones', 'agency-cookie-consent' ),
+						'mobile_compact',
+						function () use ( $s ) {
+							self::checkbox( $s, 'mobile_compact', __( 'Use the short message, hide the logo and put the two main buttons side by side on phones', 'agency-cookie-consent' ) );
+						},
+						__( 'Takes up about a quarter of a phone screen instead of half, so visitors still see the page. Use the Phone button above the live preview to check it.', 'agency-cookie-consent' )
+					);
+					self::row(
 						__( 'Floating settings button', 'agency-cookie-consent' ),
 						'floating_button',
 						function () use ( $s ) {
@@ -1005,6 +1038,10 @@ class ACC_Settings {
 
 			<aside class="acc-admin__preview" aria-label="<?php esc_attr_e( 'Live preview', 'agency-cookie-consent' ); ?>">
 				<h2><?php esc_html_e( 'Live preview', 'agency-cookie-consent' ); ?></h2>
+				<p class="acc-preview-devices" role="group" aria-label="<?php esc_attr_e( 'Preview size', 'agency-cookie-consent' ); ?>">
+					<button type="button" class="button acc-device is-active" data-acc-device="desktop" aria-pressed="true"><?php esc_html_e( 'Desktop', 'agency-cookie-consent' ); ?></button>
+					<button type="button" class="button acc-device" data-acc-device="phone" aria-pressed="false"><?php esc_html_e( 'Phone', 'agency-cookie-consent' ); ?></button>
+				</p>
 				<?php self::preview( $s ); ?>
 			</aside>
 			</div>

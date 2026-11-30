@@ -1,4 +1,4 @@
-/*! Agency Cookie Consent 1.3.0 | GPL-2.0-or-later */
+/*! Agency Cookie Consent 1.4.0 | GPL-2.0-or-later */
 (function () {
 	'use strict';
 
@@ -278,7 +278,10 @@
 		if (logo) { inner.appendChild(el('img', { 'class': 'acc__logo', src: logo, alt: C.siteName || '' })); }
 		inner.appendChild(el('p', { 'class': 'acc__title', id: 'acc-title' }, T.title));
 
-		var msg = el('p', { 'class': 'acc__msg', id: 'acc-msg' }, T.message + ' ');
+		var msg = el('p', { 'class': 'acc__msg', id: 'acc-msg' });
+		msg.appendChild(el('span', { 'class': 'acc__msg-full' }, T.message));
+		if (C.compact && T.messageShort) { msg.appendChild(el('span', { 'class': 'acc__msg-short' }, T.messageShort)); }
+		msg.appendChild(document.createTextNode(' '));
 		var url = safeUrl(C.privacyUrl);
 		if (url) { msg.appendChild(el('a', { href: url, 'class': 'acc__link' }, T.privacy)); }
 		inner.appendChild(msg);
@@ -331,6 +334,14 @@
 		overlay.addEventListener('click', function () { if (read()) { hide(); } });
 
 		document.body.insertBefore(root, document.body.firstChild);
+
+		// Compact layout on phones: short message, no logo, main buttons side by side.
+		if (C.compact && T.messageShort && window.matchMedia) {
+			var mq = window.matchMedia('(max-width: 640px)');
+			var setCompact = function () { root.classList.toggle('acc--is-compact', mq.matches); };
+			setCompact();
+			if (mq.addEventListener) { mq.addEventListener('change', setCompact); } else if (mq.addListener) { mq.addListener(setCompact); }
+		}
 		document.body.insertBefore(overlay, root);
 
 		if (C.floating) {
@@ -354,6 +365,7 @@
 			idLine.hidden = true;
 		}
 		prefs.hidden = false;
+		root.classList.add('acc--prefs-open');
 		manageBtn.textContent = T.save;
 		manageBtn.setAttribute('aria-expanded', 'true');
 		analyticsBox.focus();
@@ -407,6 +419,7 @@
 			showPrefs(manage);
 		} else {
 			prefs.hidden = true;
+			root.classList.remove('acc--prefs-open');
 			manage.textContent = T.manage;
 			manage.setAttribute('aria-expanded', 'false');
 			if (!overlay.hidden) { root.focus(); }
