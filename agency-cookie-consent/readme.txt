@@ -1,7 +1,7 @@
 === Agency Cookie Consent ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPL-2.0-or-later
 
 Self-hosted cookie consent for UK GDPR / PECR. Holds Google Analytics 4, Google Tag Manager and Meta Pixel back until the visitor opts in, with Google Consent Mode v2.
@@ -33,6 +33,8 @@ Self-hosted cookie consent for UK GDPR / PECR. Holds Google Analytics 4, Google 
    * Behaviour tab: choose the layout, and tick "Require a choice" for the grey-overlay style.
    * Tracking tab: choose the Google Analytics mode (opt-in is the safe default; see below before choosing opt-out).
    * Consent log tab: leave logging on. 365 days' retention is sensible.
+   * Scan & cookie list tab: click "Scan this site now" and fix anything marked "Needs attention". Put [cookie_list] on the cookie policy page.
+   * Add a "Cookie settings" link to the footer (see below).
    * To reuse your wording and design, copy the Export box from a finished site and paste it into Import. Site-specific IDs are never copied.
 4. Purge the page cache (WP Rocket, LiteSpeed, host cache, Cloudflare).
 5. Test in a private window with DevTools > Network filtered to "google|facebook":
@@ -58,9 +60,39 @@ Hotjar, Microsoft Clarity, LinkedIn, TikTok, Pinterest, Bing and Google Ads are 
   marketing: static.ads-twitter.com
   analytics: plausible.io
 
-== Not covered automatically ==
+== "Cookie settings" link in the footer ==
 
-Embedded iframes (YouTube, Google Maps, Vimeo) and Google reCAPTCHA can set their own cookies. Use privacy-enhanced embeds (youtube-nocookie.com) or list them in the site's cookie policy.
+Any of these reopens the cookie preferences:
+* WordPress menu: Appearance → Menus → Custom Links, URL #cookie-settings, text "Cookie settings".
+* Elementor: any Button, Text or Icon List link set to #cookie-settings.
+* Shortcode: [cookie_settings] or [cookie_settings label="Manage cookies"].
+* The floating cookie button (Behaviour tab).
+
+== Videos and maps ==
+
+YouTube, Vimeo and Google Maps iframes (including lazy-loaded ones) are held back until the visitor accepts marketing cookies. Until then each one shows a notice with "Load video" / "Load map". Clicking loads just that embed, using YouTube's privacy-enhanced mode and Vimeo's "do not track" option. The notice is shown inside the original iframe, so page layouts don't move.
+
+Elementor's own video widget builds the player with JavaScript, so it can't be held back this way. The scan flags it. In each Elementor video widget turn on "Image overlay" and, for YouTube, "Privacy mode"; the video then only loads when the visitor clicks play.
+
+== Tracker scan ==
+
+Scan & cookie list tab → "Scan this site now". The plugin loads the home page and up to four linked pages as a new visitor and lists every third-party script, embed, tracking pixel and server cookie, problems first:
+* Needs attention: a known tracker or embed loading before consent, another cookie banner, or an Elementor video widget without image overlay.
+* Check: something the plugin doesn't recognise. Find out whether it sets cookies; block it under Extra scripts if it does.
+* Held until consent / For information: nothing to do.
+The scan only sees the HTML each page sends. Tags added later by JavaScript (for example inside Google Tag Manager) and cookies set by JavaScript won't appear. Run it after setting up each site and after adding new plugins or tracking.
+
+== Cookie list ==
+
+Put [cookie_list] on the cookie or privacy policy page. It lists the cookies the site uses, grouped as necessary, analytics and marketing, based on the last scan and the settings. Add anything it can't detect under "Extra cookies for the list". Cookie durations are the providers' usual settings and can change, so check them against the providers' documentation once a year.
+
+== Another cookie plugin ==
+
+If Cookie Notice, CookieYes, Complianz, Cookiebot or another consent plugin is still active, a warning appears on the Dashboard, Plugins screen and these settings until it's deactivated.
+
+== Emergency off switch ==
+
+If an update ever causes a problem, add define( 'ACC_DISABLE', true ); to wp-config.php (or ask the host to). The banner, blocking and logging switch off straight away. Remove the line to switch them back on.
 
 == For developers ==
 
@@ -102,6 +134,14 @@ The plugin also switches off Google signals and ad personalisation in the tag it
 * Uninstalling the plugin deletes the table and all records. Download the CSV first if you need to keep them.
 
 == Changelog ==
+
+= 1.3.0 =
+* YouTube, Vimeo and Google Maps embeds held back until consent, with click-to-load notices that keep the page layout.
+* Tracker scan of the site's own pages, listing anything loading before consent.
+* [cookie_list] shortcode for the cookie policy, built from the scan, with extra cookies added by hand.
+* Warning when another cookie consent plugin is active.
+* Emergency off switch (ACC_DISABLE).
+* Centred box: buttons size to their labels.
 
 = 1.2.0 =
 * Google Analytics opt-out mode (UK statistical-purposes exception), with Google signals and ad personalisation forced off. Global Privacy Control is respected.

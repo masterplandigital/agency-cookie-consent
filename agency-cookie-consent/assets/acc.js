@@ -1,4 +1,4 @@
-/*! Agency Cookie Consent 1.2.0 | GPL-2.0-or-later */
+/*! Agency Cookie Consent 1.3.0 | GPL-2.0-or-later */
 (function () {
 	'use strict';
 
@@ -73,6 +73,9 @@
 
 	// Re-create blocked scripts one at a time, in page order, so dependencies hold.
 	function activate(c) {
+		Array.prototype.forEach.call(document.querySelectorAll('iframe[data-acc-src]'), function (f) {
+			if (allowed(c, f.getAttribute('data-acc-category'))) { loadEmbed(f, false); }
+		});
 		var list = Array.prototype.slice.call(
 			document.querySelectorAll('script[type="text/plain"][data-acc-category]')
 		).filter(function (el) { return allowed(c, el.getAttribute('data-acc-category')); });
@@ -107,6 +110,53 @@
 				next(i + 1);
 			}
 		})(0);
+	}
+
+	/* ---------------- YouTube / Vimeo / Google Maps embeds ---------------- */
+
+	// Privacy-enhanced address used when a visitor loads one embed by clicking it.
+	function privacyEmbedUrl(url) {
+		try {
+			var u = new URL(url, location.href);
+			if (/(^|\.)youtube\.com$/.test(u.hostname)) { u.hostname = 'www.youtube-nocookie.com'; }
+			if (u.hostname === 'player.vimeo.com') { u.searchParams.set('dnt', '1'); }
+			return u.href;
+		} catch (e) { return url; }
+	}
+
+	function loadEmbed(f, privacy) {
+		var url = f.getAttribute('data-acc-src');
+		if (!url) { return; }
+		var safe = safeUrl(privacy ? privacyEmbedUrl(url) : url);
+		if (!safe) { return; }
+		f.setAttribute('data-acc-activated', f.getAttribute('data-acc-category') || 'marketing');
+		f.removeAttribute('data-acc-src');
+		f.removeAttribute('srcdoc');
+		f.src = safe;
+	}
+
+	// Wire up the "Load video" button and "Cookie settings" link inside each placeholder.
+	function bindEmbeds() {
+		Array.prototype.forEach.call(document.querySelectorAll('iframe[data-acc-src]'), function (f) {
+			var bind = function () {
+				try {
+					var d = f.contentDocument;
+					if (!d || !f.hasAttribute('data-acc-src')) { return; }
+					var b = d.getElementById('acc-load');
+					if (b && !b.accBound) {
+						b.accBound = true;
+						b.addEventListener('click', function () { loadEmbed(f, true); });
+					}
+					var a = d.getElementById('acc-settings');
+					if (a && !a.accBound) {
+						a.accBound = true;
+						a.addEventListener('click', function (e) { e.preventDefault(); open(true); });
+					}
+				} catch (e) { /* placeholder not ready yet */ }
+			};
+			f.addEventListener('load', bind);
+			bind();
+		});
 	}
 
 	// Remove analytics / ad cookies when consent is withdrawn.
@@ -393,6 +443,8 @@
 		open(false);
 		lastFocus = null;
 	}
+
+	bindEmbeds();
 
 	if (location.hash === '#cookie-settings') { open(true); }
 

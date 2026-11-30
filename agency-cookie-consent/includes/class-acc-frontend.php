@@ -27,6 +27,10 @@ class ACC_Frontend {
 		if ( ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 			return false;
 		}
+		// Emergency off switch: define( 'ACC_DISABLE', true ); in wp-config.php.
+		if ( defined( 'ACC_DISABLE' ) && ACC_DISABLE ) {
+			return false;
+		}
 		$s = ACC_Settings::get();
 		return ! empty( $s['enabled'] );
 	}
@@ -36,7 +40,7 @@ class ACC_Frontend {
 			return;
 		}
 		$s = ACC_Settings::get();
-		if ( ! empty( $s['auto_block'] ) ) {
+		if ( ! empty( $s['auto_block'] ) || ! empty( $s['block_embeds'] ) ) {
 			ACC_Blocker::start( $s );
 		}
 	}

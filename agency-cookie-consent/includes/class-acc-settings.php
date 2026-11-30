@@ -33,6 +33,8 @@ class ACC_Settings {
 			'custom_patterns'       => '',
 			'show_marketing'        => 1,
 			'analytics_mode'        => 'consent',
+			'block_embeds'          => 1,
+			'custom_cookies'        => '',
 			// Consent log.
 			'log_enabled'           => 1,
 			'log_retention_days'    => 365,
@@ -170,7 +172,7 @@ class ACC_Settings {
 		$old = self::get();
 		$out = array();
 
-		foreach ( array( 'enabled', 'show_marketing', 'floating_button', 'auto_block', 'shadow', 'require_choice', 'log_enabled' ) as $key ) {
+		foreach ( array( 'enabled', 'show_marketing', 'floating_button', 'auto_block', 'shadow', 'require_choice', 'log_enabled', 'block_embeds' ) as $key ) {
 			$out[ $key ] = empty( $input[ $key ] ) ? 0 : 1;
 		}
 
@@ -238,6 +240,8 @@ class ACC_Settings {
 		$out['meta_pixel_id'] = $pixel;
 
 		$out['custom_patterns'] = self::sanitize_patterns( $input['custom_patterns'] ?? '' );
+
+		$out['custom_cookies'] = ACC_Cookies::sanitize_custom( $input['custom_cookies'] ?? '' );
 
 		$out['log_retention_days'] = self::clamp_int( $input['log_retention_days'] ?? null, 30, 1825, $d['log_retention_days'] );
 
@@ -507,6 +511,7 @@ class ACC_Settings {
 			'design'    => __( 'Design', 'agency-cookie-consent' ),
 			'text'      => __( 'Text', 'agency-cookie-consent' ),
 			'behaviour' => __( 'Behaviour', 'agency-cookie-consent' ),
+			'scan'      => __( 'Scan & cookie list', 'agency-cookie-consent' ),
 			'log'       => __( 'Consent log', 'agency-cookie-consent' ),
 			'copy'      => __( 'Copy to other sites', 'agency-cookie-consent' ),
 		);
@@ -575,6 +580,14 @@ class ACC_Settings {
 							self::checkbox( $s, 'show_marketing', __( 'Show a separate Marketing toggle', 'agency-cookie-consent' ) );
 						},
 						__( 'If switched off, marketing scripts stay blocked for everyone.', 'agency-cookie-consent' )
+					);
+					self::row(
+						__( 'Videos and maps', 'agency-cookie-consent' ),
+						'block_embeds',
+						function () use ( $s ) {
+							self::checkbox( $s, 'block_embeds', __( 'Hold back YouTube, Vimeo and Google Maps embeds until consent', 'agency-cookie-consent' ) );
+						},
+						__( 'Each embed shows a short notice with a "Load video" / "Load map" button. Clicking it loads just that embed (YouTube in privacy-enhanced mode). Embeds load automatically for visitors who accept marketing cookies.', 'agency-cookie-consent' )
 					);
 					self::row(
 						__( 'Google Analytics mode', 'agency-cookie-consent' ),
@@ -925,6 +938,24 @@ class ACC_Settings {
 							echo ' <label><input type="checkbox" name="' . esc_attr( self::field_name( 'bump_version' ) ) . '" value="1" /> ' . esc_html__( 'Ask everyone again on save (increase version)', 'agency-cookie-consent' ) . '</label>';
 						},
 						__( 'Increase this when you add new trackers or change what cookies are used for.', 'agency-cookie-consent' )
+					);
+					?>
+				</table>
+				</section>
+
+				<section id="acc-tab-scan" class="acc-tab-panel">
+				<h2><?php esc_html_e( 'Tracker scan', 'agency-cookie-consent' ); ?></h2>
+				<?php ACC_Scanner::render_admin(); ?>
+				<?php ACC_Cookies::render_admin(); ?>
+				<table class="form-table" role="presentation">
+					<?php
+					self::row(
+						__( 'Extra cookies for the list', 'agency-cookie-consent' ),
+						'custom_cookies',
+						function () use ( $s ) {
+							self::textarea( $s, 'custom_cookies', 4, 'large-text code' );
+						},
+						__( 'Anything the scan cannot detect, one per line: <code>category | cookie name | provider | purpose | duration</code>. Category is necessary, analytics or marketing. Example: <code>marketing | __tawkuuid | Tawk.to | Remembers live chat visitors | 6 months</code>', 'agency-cookie-consent' )
 					);
 					?>
 				</table>

@@ -125,3 +125,6 @@ html.acc-locked, html.acc-locked body { overflow: hidden !important; }
 @media print { #acc-banner, #acc-fab, #acc-overlay { display: none !important; } }
 #acc-banner .acc__id { margin: 12px 0 0; font-size: .8em; opacity: .8; word-break: break-all; }
 #acc-banner .acc__id code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1em; background: rgba(127, 127, 127, .15); padding: 1px 4px; border-radius: 3px; color: inherit; }
+.acc-cookie-table { width: 100%; border-collapse: collapse; margin: 0 0 1.5em; }
+.acc-cookie-table th, .acc-cookie-table td { text-align: left; vertical-align: top; padding: .5em .6em; border-bottom: 1px solid rgba(127, 127, 127, .3); }
+.acc-cookie-table code { word-break: break-word; }

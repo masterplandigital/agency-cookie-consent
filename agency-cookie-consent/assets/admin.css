@@ -53,3 +53,14 @@
 .acc-log-text dl { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; margin: 8px 0; }
 .acc-log-text dt { font-weight: 600; }
 .acc-log-text dd { margin: 0; }
+
+.acc-st { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.acc-st--bad { background: #fcf0f1; color: #8a2424; }
+.acc-st--check { background: #fcf9e8; color: #6e4b00; }
+.acc-st--ok { background: #edfaef; color: #00611d; }
+.acc-st--info { background: #f0f6fc; color: #0a4b78; }
+.acc-scan-table { max-width: 1000px; margin-top: 8px; }
+.acc-scan-detail { font-size: 12px; word-break: break-all; }
+.acc-cookie-preview { max-width: 1000px; margin: 8px 0 16px; background: #fff; border: 1px solid #dcdcde; padding: 6px 12px; }
+.acc-cookie-preview table { border-collapse: collapse; width: 100%; }
+.acc-cookie-preview th, .acc-cookie-preview td { text-align: left; border-bottom: 1px solid #f0f0f1; padding: 6px 8px; vertical-align: top; }

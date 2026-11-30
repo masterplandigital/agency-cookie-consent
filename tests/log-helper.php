@@ -29,6 +29,46 @@ switch ( $cmd ) {
 		ACC_Log::prune();
 		echo (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ) . "\n";
 		break;
+	case 'scan':
+		update_option( 'acc_scan_results', ACC_Scanner::scan(), false );
+		echo wp_json_encode( get_option( 'acc_scan_results' ) ) . "\n";
+		break;
+	case 'clear-scan':
+		delete_option( 'acc_scan_results' );
+		echo "ok\n";
+		break;
+	case 'policy-page': // Create (once) a page holding [cookie_list] and print its URL.
+		$id = (int) get_option( 'acc_test_policy_page' );
+		if ( ! $id || ! get_post( $id ) ) {
+			$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Cookie policy', 'post_content' => '[cookie_list]' ) );
+			update_option( 'acc_test_policy_page', $id );
+		}
+		echo get_permalink( $id ) . "\n";
+		break;
+	case 'stub-conflict': // on|off: a fake "Cookie Notice" plugin.
+		$dir = WP_PLUGIN_DIR . '/cookie-notice';
+		if ( 'on' === $arg ) {
+			wp_mkdir_p( $dir );
+			file_put_contents( $dir . '/cookie-notice.php', "<?php\n/*\nPlugin Name: Cookie Notice & Compliance (test stub)\n*/\n" );
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			activate_plugin( 'cookie-notice/cookie-notice.php' );
+		} else {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			deactivate_plugins( 'cookie-notice/cookie-notice.php' );
+			@unlink( $dir . '/cookie-notice.php' );
+			@rmdir( $dir );
+		}
+		echo "ok\n";
+		break;
+	case 'kill-switch': // on|off: define ACC_DISABLE via a must-use plugin.
+		$f = WPMU_PLUGIN_DIR . '/acc-disable-test.php';
+		if ( 'on' === $arg ) {
+			file_put_contents( $f, "<?php define( 'ACC_DISABLE', true );\n" );
+		} else {
+			@unlink( $f );
+		}
+		echo "ok\n";
+		break;
 	case 'table-exists':
 		echo $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table ? "yes\n" : "no\n";
 		break;

@@ -16,4 +16,5 @@ $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'acc_co
 delete_option( 'acc_settings' );
 delete_option( 'acc_banner_texts' );
 delete_option( 'acc_log_db' );
+delete_option( 'acc_scan_results' );
 wp_clear_scheduled_hook( 'acc_log_prune' );

@@ -11,6 +11,7 @@ echo "== Consent flow";                reset; node "$ROOT/tests/e2e/consent.test
 echo "== Admin save + re-consent";     reset; node "$ROOT/tests/e2e/admin.test.js"
 echo "== Overlay, branding, preview";  reset; node "$ROOT/tests/e2e/overlay-branding.test.js"
 echo "== Opt-out mode + consent log"; reset; node "$ROOT/tests/e2e/optout-log.test.js"
+echo "== Embeds, scan, cookie list";  reset; node "$ROOT/tests/e2e/embeds-scan.test.js"
 reset
 # Fail only on PHP errors raised inside the plugin's own files.
 PLUGIN_ERRORS=$(grep -E "PHP (Warning|Notice|Deprecated|Fatal error|Parse error).* in [^ ]*plugins/agency-cookie-consent/" "$WP_DIR/wp-content/debug.log" 2>/dev/null || true)

@@ -140,7 +140,7 @@ class ACC_Log {
 	public static function handle() {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- public, anonymous, rate-limited endpoint; see docblock.
 		$s = ACC_Settings::get();
-		if ( empty( $s['log_enabled'] ) || empty( $s['enabled'] ) ) {
+		if ( empty( $s['log_enabled'] ) || empty( $s['enabled'] ) || ( defined( 'ACC_DISABLE' ) && ACC_DISABLE ) ) {
 			self::respond( 404 );
 		}
 		if ( ! self::same_site() ) {

@@ -11,7 +11,8 @@ This plugin runs on every client site, so one weakness would affect all of them.
 | Personal data in the log | **None by design.** No IP address, user agent or name is stored, so a leak would expose only random IDs and yes/no choices. |
 | File uploads or writes | **None.** The logo is picked from the Media Library and saved as a URL. |
 | Third-party libraries (supply-chain attacks) | **None.** No Composer or npm packages ship in the plugin. |
-| External calls / remote updates | **None.** It never contacts any server. Updates are uploaded by you. |
+| External calls / remote updates | **None to other servers.** The tracker scan only fetches this site's own pages (same host, checked before every request) and only when an administrator starts it with a valid nonce. The plugin never contacts any other server, and updates are uploaded by you. |
+| Emergency stop | `define( 'ACC_DISABLE', true );` in `wp-config.php` switches the banner, blocking and logging off without logging in to the site. |
 | Stored XSS via settings | Every field is validated on save (hex colours, integers, allow-listed options, plain text, http/https URLs, a restricted font list). The banner is built with `textContent`, never `innerHTML`. Custom CSS has HTML, `@import` and script-in-CSS tricks removed, and only users with `unfiltered_html` can change it. |
 | Settings changed by the wrong person | Requires `manage_options`, and nonces are checked by `options.php`. |
 
