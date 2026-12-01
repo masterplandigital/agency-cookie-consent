@@ -141,7 +141,60 @@ const post = (fields, headers) => fetch(AJAX, { method: 'POST', body: new URLSea
   await t.page.selectOption('#acc_analytics_mode', 'optout');
   await t.page.waitForTimeout(200);
   ok((await t.page.textContent('#acc-prev-message')).includes('switch analytics off'), 'admin preview switches to opt-out wording');
+  await t.page.uncheck('#acc_show_marketing');
+  await t.page.selectOption('#acc_optout_buttons', 'ok');
+  await t.page.waitForTimeout(200);
+  ok(!(await t.page.isVisible('#acc-prev-reject')) && (await t.page.textContent('#acc-prev-accept')) === 'OK', 'admin preview shows OK and Manage preferences');
   ok(t.errors.length === 0, 'no admin JS errors ' + t.errors.join('|'));
+
+  /* ---------- Opt-out notice: OK + Manage preferences ---------- */
+  reset({ analytics_mode: 'optout', show_marketing: 0, optout_buttons: 'ok', ok_label: 'Got it' });
+  helper('clear');
+  t = await fresh();
+  await t.page.goto(BASE, { waitUntil: 'networkidle' });
+  const btns = await t.page.$$eval('#acc-banner .acc__actions .acc__btn', bs => bs.filter(b => b.offsetParent !== null).map(b => b.getAttribute('data-acc') + ':' + b.textContent));
+  ok(JSON.stringify(btns) === JSON.stringify(['manage:Manage preferences', 'ok:Got it']), 'notice: only Manage preferences and OK shown ' + JSON.stringify(btns));
+  const look = await t.page.evaluate(() => ['ok', 'manage'].map(k => getComputedStyle(document.querySelector('#acc-banner [data-acc="' + k + '"]')).backgroundColor));
+  ok(look[0] !== 'rgba(0, 0, 0, 0)' && look[1] === 'rgba(0, 0, 0, 0)', 'notice: OK is the only coloured button');
+  ok(t.hits.some(u => u.includes('gtag/js')), 'notice: GA4 runs before any click');
+  await t.page.click('[data-acc="manage"]');
+  ok(await t.page.isChecked('#acc-cat-analytics'), 'notice: Analytics switched on by default in preferences (ICO example)');
+  ok(!(await t.page.isVisible('[data-acc="ok"]')) && (await t.page.textContent('[data-acc="manage"]')) === 'Save preferences', 'notice: with preferences open, Save preferences is the only action');
+  await t.ctx.close();
+  // OK keeps analytics on, never marketing or embeds.
+  t = await fresh();
+  await t.page.goto(BASE, { waitUntil: 'networkidle' });
+  await t.page.click('[data-acc="ok"]');
+  await t.page.waitForTimeout(800);
+  const cok = await cookie(t.ctx);
+  ok(cok && cok.a === true && cok.m === false, 'notice: OK stores analytics on, marketing off');
+  ok(!t.hits.some(u => u.includes('facebook')), 'notice: OK does not load the Meta pixel');
+  ok(!(await t.page.getAttribute('#yt', 'src')), 'notice: OK does not load YouTube embeds');
+  ok(!(await t.page.isVisible('#acc-banner')), 'notice: banner closes after OK');
+  r = rows();
+  ok(r.length === 1 && r[0].method === 'ok' && r[0].analytics == 1 && r[0].marketing == 0, 'notice: OK recorded in the log');
+  await t.ctx.close();
+  // Global Privacy Control still counts as an objection, even after OK.
+  t = await fresh({ gpc: true });
+  t.hits.length = 0;
+  await t.page.goto(BASE, { waitUntil: 'networkidle' });
+  await t.page.click('[data-acc="ok"]');
+  await t.page.waitForTimeout(800);
+  const cg = await cookie(t.ctx);
+  ok(cg && cg.a === false && !t.hits.some(u => u.includes('gtag/js')), 'notice: GPC browsers stay opted out after OK');
+  await t.ctx.close();
+  // Falls back to three buttons when marketing is on, or in opt-in mode.
+  for (const o of [{ analytics_mode: 'optout', show_marketing: 1, optout_buttons: 'ok' }, { analytics_mode: 'consent', show_marketing: 0, optout_buttons: 'ok' }]) {
+    reset(o);
+    t = await fresh();
+    await t.page.goto(BASE, { waitUntil: 'networkidle' });
+    const b3 = await t.page.$$eval('#acc-banner .acc__actions .acc__btn', bs => bs.map(b => b.getAttribute('data-acc')));
+    ok(JSON.stringify(b3) === JSON.stringify(['reject', 'manage', 'accept']), 'notice ignored (' + o.analytics_mode + ', marketing ' + o.show_marketing + '): three buttons shown');
+    await t.ctx.close();
+  }
+  // Forged "ok" log calls can't claim marketing consent beyond what the cookie says; method must be known.
+  const bad = await post({ consent_id: 'abcdefabcdefabcd', analytics: '1', marketing: '0', version: '1', method: 'nonsense', text_hash: '' });
+  ok(bad.status >= 400, 'log endpoint still rejects unknown methods');
 
   await browser.close();
   reset({});

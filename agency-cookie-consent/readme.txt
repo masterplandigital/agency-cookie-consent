@@ -1,7 +1,7 @@
 === Agency Cookie Consent ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPL-2.0-or-later
 
 Developed by Masterplan Digital - https://www.masterplandigital.co.uk/
@@ -10,7 +10,7 @@ Self-hosted cookie consent for UK GDPR / PECR. Holds Google Analytics 4, Google 
 
 == What it does ==
 
-* Shows a banner with equal-weight "Accept all" and "Reject all" (or "Essentials only") buttons (in opt-out mode you can choose to colour only Accept) and a "Manage preferences" panel (Necessary / Analytics / Marketing). Nothing is pre-ticked.
+* Shows a banner with equal-weight "Accept all" and "Reject all" (or "Essentials only") buttons and a "Manage preferences" panel (Necessary / Analytics / Marketing). Nothing is pre-ticked.
 * Brand styling with a live preview: logo, colours, font, text size, button style, corner rounding, border, shadow, plus optional custom CSS.
 * Four layouts (bottom bar, bottom-left box, bottom-right box, centred box) and an optional "Require a choice" mode that greys out the site until the visitor picks an option. The policy page always stays readable.
 * Finds the tracking code already on the site (theme, Rank Math, header/footer plugins, PixelYourSite, Meta's plugin, GTM) and stops it running until that category is accepted. Your existing GA4 code stays where it is.
@@ -135,6 +135,8 @@ This relies on the UK "statistical purposes" exception added to PECR by the Data
 5. The cookie / privacy policy names Google Analytics, says why it is used and how to switch it off.
 The plugin also switches off Google signals and ad personalisation in the tag itself. The ICO has not ruled on GA4 by name, so get legal sign-off before relying on this.
 
+Opt-out banner buttons (Tracking tab): either Reject / Manage preferences / Accept, or just "OK" and "Manage preferences". The second follows the ICO's own example of a simple way to object: Analytics is switched on in the preferences, and visitors can switch it off there at any time (or later from the footer link or cookie button). OK only keeps analytics on: it never switches on marketing cookies, and videos and maps stay click-to-load. It is only used when Marketing is switched off; otherwise the banner shows all three buttons, because consent needs an equally easy way to say no. Say in the banner message where to switch analytics off, for example "You can switch it off at any time in Manage preferences".
+
 == Consent log ==
 
 * Stored in this site's own database (table wp_acc_consent_log). Nothing is sent anywhere else.
@@ -148,8 +150,8 @@ The plugin also switches off Google signals and ad personalisation in the tag it
 
 == Changelog ==
 
-= 1.5.0 =
-* New button style "Only Accept coloured" for opt-out mode: Accept is filled, Reject / Essentials only is an outlined button of the same size. In opt-in mode the banner always keeps Accept and Reject the same.
+= 1.6.0 =
+* New "OK and Manage preferences" banner for opt-out mode (Tracking tab → Opt-out banner buttons), following the ICO's example of a simple way to object. OK keeps analytics on only; marketing and embeds still need consent. Visitors with Global Privacy Control stay opted out. The consent log records these choices as "OK (analytics on)".
 * Plugin author is now Masterplan Digital.
 
 = 1.4.2 =

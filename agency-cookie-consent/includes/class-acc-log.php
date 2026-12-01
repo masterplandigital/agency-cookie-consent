@@ -159,7 +159,7 @@ class ACC_Log {
 			|| ! in_array( $a, array( '0', '1' ), true )
 			|| ! in_array( $m, array( '0', '1' ), true )
 			|| $version < 1 || $version > 9999
-			|| ! in_array( $method, array( 'accept_all', 'reject_all', 'custom' ), true ) ) {
+			|| ! in_array( $method, array( 'accept_all', 'reject_all', 'custom', 'ok' ), true ) ) {
 			self::respond( 400 );
 		}
 
@@ -324,6 +324,7 @@ class ACC_Log {
 				'accept_all' => __( 'Accept all', 'agency-cookie-consent' ),
 				'reject_all' => __( 'Reject all', 'agency-cookie-consent' ),
 				'custom'     => __( 'Preferences', 'agency-cookie-consent' ),
+				'ok'         => __( 'OK (analytics on)', 'agency-cookie-consent' ),
 			);
 			foreach ( (array) $rows as $r ) :
 				?>

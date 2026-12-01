@@ -127,6 +127,7 @@ class ACC_Frontend {
 		$config = array(
 			'version'       => (int) $s['consent_version'],
 			'optOut'        => 'optout' === $s['analytics_mode'],
+			'notice'        => ACC_Settings::notice_mode( $s ),
 			'textHash'      => ACC_Log::text_hash( $text ),
 			'logUrl'        => $s['log_enabled'] ? admin_url( 'admin-ajax.php' ) : '',
 			'expiryDays'    => (int) $s['expiry_days'],
@@ -135,7 +136,7 @@ class ACC_Frontend {
 			'floating'      => (bool) $s['floating_button'],
 			'requireChoice' => (bool) $s['require_choice'],
 			'compact'       => (bool) $s['mobile_compact'],
-			'buttonStyle'   => self::button_style( $s ),
+			'buttonStyle'   => $s['button_style'],
 			'logoUrl'       => $s['logo_url'] ? esc_url_raw( $s['logo_url'] ) : '',
 			'siteName'      => wp_strip_all_tags( get_bloginfo( 'name' ) ),
 			'privacyUrl'    => $s['privacy_url'] ? esc_url_raw( $s['privacy_url'] ) : '',
@@ -144,6 +145,7 @@ class ACC_Frontend {
 				'message'       => $text['message'],
 				'messageShort'  => $text['messageShort'],
 				'accept'        => $text['accept'],
+				'ok'            => $text['ok'],
 				'reject'        => $text['reject'],
 				'manage'        => $text['manage'],
 				'save'          => $text['save'],
@@ -167,20 +169,5 @@ class ACC_Frontend {
 	public static function shortcode( $atts ) {
 		$atts = shortcode_atts( array( 'label' => __( 'Cookie settings', 'agency-cookie-consent' ) ), $atts, 'cookie_settings' );
 		return '<a href="#cookie-settings" class="acc-open-settings">' . esc_html( $atts['label'] ) . '</a>';
-	}
-
-	/**
-	 * Button style actually used. "Accept highlighted" is only allowed in opt-out mode;
-	 * when asking for consent, Accept and Reject must look the same.
-	 *
-	 * @param array $s Settings.
-	 * @return string filled|outline|accept
-	 */
-	public static function button_style( $s ) {
-		$style = in_array( $s['button_style'], array( 'filled', 'outline', 'accept' ), true ) ? $s['button_style'] : 'filled';
-		if ( 'accept' === $style && 'optout' !== $s['analytics_mode'] ) {
-			return 'filled';
-		}
-		return $style;
 	}
 }

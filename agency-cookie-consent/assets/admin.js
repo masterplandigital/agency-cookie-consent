@@ -65,9 +65,7 @@
 
 		var pos = val('position') || 'bar';
 		var phone = stageDevice() === 'phone';
-		var btnStyle = val('button_style') || 'filled';
-		if (btnStyle === 'accept' && val('analytics_mode') !== 'optout') { btnStyle = 'filled'; }
-		banner.className = 'acc acc--preview acc--' + pos + ' acc--btn-' + btnStyle +
+		banner.className = 'acc acc--preview acc--' + pos + ' acc--btn-' + (val('button_style') || 'filled') +
 			(phone && val('mobile_compact') ? ' acc--is-compact' : '');
 		var stage = document.getElementById('acc-preview-stage');
 		stage.classList.toggle('is-modal', pos === 'modal');
@@ -78,8 +76,11 @@
 		var optout = val('analytics_mode') === 'optout';
 		setText('acc-prev-message', optout ? val('message_optout') : val('message'));
 		setText('acc-prev-message-short', optout ? val('message_short_optout') : val('message_short'));
-		setText('acc-prev-accept', val('accept_label'));
+		var notice = optout && !val('show_marketing') && val('optout_buttons') === 'ok';
+		setText('acc-prev-accept', notice ? val('ok_label') : val('accept_label'));
 		setText('acc-prev-reject', val('reject_label'));
+		var rej = document.getElementById('acc-prev-reject');
+		if (rej) { rej.hidden = notice; }
 		setText('acc-prev-manage', val('manage_label'));
 		setText('acc-prev-privacy', val('privacy_label'));
 

@@ -288,7 +288,7 @@
 		root = el('div', {
 			id: 'acc-banner',
 			'class': 'acc acc--' + layout +
-				' acc--btn-' + (/^(outline|accept)$/.test(C.buttonStyle) ? C.buttonStyle : 'filled'),
+				' acc--btn-' + (C.buttonStyle === 'outline' ? 'outline' : 'filled'),
 			role: 'dialog',
 			'aria-modal': 'false',
 			'aria-labelledby': 'acc-title',
@@ -324,12 +324,17 @@
 		inner.appendChild(prefs);
 
 		var actions = el('div', { 'class': 'acc__actions' });
-		var reject = el('button', { type: 'button', 'class': 'acc__btn acc__btn--primary', 'data-acc': 'reject' }, T.reject);
 		var manage = el('button', { type: 'button', 'class': 'acc__btn acc__btn--secondary', 'data-acc': 'manage', 'aria-expanded': 'false', 'aria-controls': 'acc-prefs' }, T.manage);
-		var accept = el('button', { type: 'button', 'class': 'acc__btn acc__btn--primary', 'data-acc': 'accept' }, T.accept);
-		actions.appendChild(reject);
-		actions.appendChild(manage);
-		actions.appendChild(accept);
+		if (C.notice) {
+			// Opt-out notice: OK keeps analytics on (never marketing); objecting is in Manage preferences.
+			root.classList.add('acc--notice');
+			actions.appendChild(manage);
+			actions.appendChild(el('button', { type: 'button', 'class': 'acc__btn acc__btn--primary', 'data-acc': 'ok' }, T.ok || 'OK'));
+		} else {
+			actions.appendChild(el('button', { type: 'button', 'class': 'acc__btn acc__btn--primary', 'data-acc': 'reject' }, T.reject));
+			actions.appendChild(manage);
+			actions.appendChild(el('button', { type: 'button', 'class': 'acc__btn acc__btn--primary', 'data-acc': 'accept' }, T.accept));
+		}
 		inner.appendChild(actions);
 		root.appendChild(inner);
 
@@ -337,8 +342,9 @@
 			var b = e.target.closest ? e.target.closest('[data-acc]') : null;
 			if (!b) { return; }
 			var act = b.getAttribute('data-acc');
-			if (act === 'accept') { choose(true, true, 'accept_all'); }
-			else if (act === 'reject') { choose(false, false, 'reject_all'); }
+			if (act === 'accept' && !C.notice) { choose(true, true, 'accept_all'); }
+			else if (act === 'ok') { choose(defaults().a, false, 'ok'); } // GPC still counts as an objection
+			else if (act === 'reject' && !C.notice) { choose(false, false, 'reject_all'); }
 			else if (act === 'manage') {
 				if (prefs.hidden) {
 					showPrefs(manage);

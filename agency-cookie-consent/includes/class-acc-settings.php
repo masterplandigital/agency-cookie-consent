@@ -35,6 +35,7 @@ class ACC_Settings {
 			'custom_patterns'       => '',
 			'show_marketing'        => 1,
 			'analytics_mode'        => 'consent',
+			'optout_buttons'        => 'three',
 			'block_embeds'          => 1,
 			'custom_cookies'        => '',
 			// Consent log.
@@ -44,6 +45,7 @@ class ACC_Settings {
 			'title'                 => 'We value your privacy',
 			'message'               => 'We use essential cookies to make this site work. With your permission, we would also like to use analytics cookies to understand how the site is used, and marketing cookies to measure our advertising. Nothing optional is set unless you choose to allow it.',
 			'accept_label'          => 'Accept all',
+			'ok_label'              => 'OK',
 			'reject_label'          => 'Reject all',
 			'manage_label'          => 'Manage preferences',
 			'save_label'            => 'Save preferences',
@@ -212,11 +214,12 @@ class ACC_Settings {
 		}
 
 		$out['analytics_mode'] = in_array( $input['analytics_mode'] ?? '', array( 'consent', 'optout' ), true ) ? $input['analytics_mode'] : $d['analytics_mode'];
+		$out['optout_buttons'] = in_array( $input['optout_buttons'] ?? '', array( 'three', 'ok' ), true ) ? $input['optout_buttons'] : $d['optout_buttons'];
 		$out['position']       = in_array( $input['position'] ?? '', array( 'bar', 'box-left', 'box-right', 'modal' ), true ) ? $input['position'] : $d['position'];
-		$out['button_style']   = in_array( $input['button_style'] ?? '', array( 'filled', 'outline', 'accept' ), true ) ? $input['button_style'] : $d['button_style'];
+		$out['button_style']   = in_array( $input['button_style'] ?? '', array( 'filled', 'outline' ), true ) ? $input['button_style'] : $d['button_style'];
 		$out['font_mode']      = in_array( $input['font_mode'] ?? '', array( 'inherit', 'system', 'custom' ), true ) ? $input['font_mode'] : $d['font_mode'];
 
-		foreach ( array( 'title', 'accept_label', 'reject_label', 'manage_label', 'save_label', 'privacy_label' ) as $key ) {
+		foreach ( array( 'title', 'accept_label', 'ok_label', 'reject_label', 'manage_label', 'save_label', 'privacy_label' ) as $key ) {
 			$val         = isset( $input[ $key ] ) ? sanitize_text_field( $input[ $key ] ) : '';
 			$out[ $key ] = '' !== $val ? mb_substr( $val, 0, 120 ) : $d[ $key ];
 		}
@@ -345,6 +348,17 @@ class ACC_Settings {
 	 * The wording a visitor actually sees, depending on the analytics mode.
 	 * Also used to fingerprint the wording for the consent log.
 	 */
+	/**
+	 * "OK + Manage preferences" banner. Only in opt-out mode with Marketing switched off:
+	 * OK is not consent, so it can never switch on marketing cookies or embeds.
+	 *
+	 * @param array $s Settings.
+	 * @return bool
+	 */
+	public static function notice_mode( $s ) {
+		return 'optout' === ( $s['analytics_mode'] ?? '' ) && empty( $s['show_marketing'] ) && 'ok' === ( $s['optout_buttons'] ?? '' );
+	}
+
 	public static function banner_text( $s ) {
 		$opt_out = 'optout' === $s['analytics_mode'];
 		return array(
@@ -353,7 +367,8 @@ class ACC_Settings {
 			'message'       => $opt_out ? $s['message_optout'] : $s['message'],
 			'messageShort'  => $s['mobile_compact'] ? ( $opt_out ? $s['message_short_optout'] : $s['message_short'] ) : '',
 			'accept'        => $s['accept_label'],
-			'reject'        => $s['reject_label'],
+			'ok'            => self::notice_mode( $s ) ? $s['ok_label'] : '',
+			'reject'        => self::notice_mode( $s ) ? '' : $s['reject_label'],
 			'manage'        => $s['manage_label'],
 			'save'          => $s['save_label'],
 			'privacy'       => $s['privacy_label'],
@@ -523,15 +538,15 @@ class ACC_Settings {
 		<div class="acc-preview-stage" id="acc-preview-stage">
 			<div class="acc-preview-page" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 			<div id="acc-overlay" class="acc-overlay" <?php echo ( 'modal' === $s['position'] || $s['require_choice'] ) ? '' : 'hidden'; ?>></div>
-			<div id="acc-banner" class="acc acc--preview acc--<?php echo esc_attr( $s['position'] ); ?> acc--btn-<?php echo esc_attr( ACC_Frontend::button_style( $s ) ); ?>">
+			<div id="acc-banner" class="acc acc--preview acc--<?php echo esc_attr( $s['position'] ); ?> acc--btn-<?php echo esc_attr( $s['button_style'] ); ?>">
 				<div class="acc__inner">
 					<img class="acc__logo" id="acc-prev-logo" alt="" src="<?php echo esc_url( $s['logo_url'] ); ?>" <?php echo $s['logo_url'] ? '' : 'hidden'; ?> />
 					<p class="acc__title" id="acc-prev-title"><?php echo esc_html( $s['title'] ); ?></p>
 					<p class="acc__msg"><span class="acc__msg-full" id="acc-prev-message"><?php echo esc_html( $s['message'] ); ?></span><span class="acc__msg-short" id="acc-prev-message-short"><?php echo esc_html( $s['message_short'] ); ?></span> <a class="acc__link" id="acc-prev-privacy" href="#" <?php echo $url ? '' : 'hidden'; ?>><?php echo esc_html( $s['privacy_label'] ); ?></a></p>
 					<div class="acc__actions">
-						<button type="button" class="acc__btn acc__btn--primary" id="acc-prev-reject"><?php echo esc_html( $s['reject_label'] ); ?></button>
+						<button type="button" class="acc__btn acc__btn--primary" id="acc-prev-reject" <?php echo self::notice_mode( $s ) ? 'hidden' : ''; ?>><?php echo esc_html( $s['reject_label'] ); ?></button>
 						<button type="button" class="acc__btn acc__btn--secondary" id="acc-prev-manage"><?php echo esc_html( $s['manage_label'] ); ?></button>
-						<button type="button" class="acc__btn acc__btn--primary" id="acc-prev-accept"><?php echo esc_html( $s['accept_label'] ); ?></button>
+						<button type="button" class="acc__btn acc__btn--primary" id="acc-prev-accept"><?php echo esc_html( self::notice_mode( $s ) ? $s['ok_label'] : $s['accept_label'] ); ?></button>
 					</div>
 				</div>
 			</div>
@@ -646,6 +661,21 @@ class ACC_Settings {
 						},
 						__( '<strong>Only choose opt-out if ALL of these are true for this site\'s GA4 property:</strong><br>1. Admin → Data collection: Google signals is OFF.<br>2. Admin → Data sharing settings: every Google sharing option is OFF.<br>3. No Google Ads, remarketing or other product links are connected.<br>4. GA4 is used only to see how the site is used, so it can be improved.<br>5. The cookie / privacy policy names Google Analytics, explains why it is used and how to opt out.<br>The plugin also switches off Google signals and ad personalisation in the tag itself. Marketing cookies always stay opt-in. Browsers that send Global Privacy Control are treated as opted out. This relies on the UK statistical-purposes exception (Data (Use and Access) Act 2025, ICO guidance April 2026). Get legal sign-off before relying on it.', 'agency-cookie-consent' )
 					);
+					self::row(
+						__( 'Opt-out banner buttons', 'agency-cookie-consent' ),
+						'optout_buttons',
+						function () use ( $s ) {
+							self::select(
+								$s,
+								'optout_buttons',
+								array(
+									'three' => __( 'Reject, Manage preferences and Accept', 'agency-cookie-consent' ),
+									'ok'    => __( 'OK and Manage preferences', 'agency-cookie-consent' ),
+								)
+							);
+						},
+						__( '<strong>OK and Manage preferences</strong> follows the ICO\'s own example of a simple way to object: Analytics is switched on in the preferences and visitors can switch it off there at any time. OK switches on analytics only, never marketing cookies or videos and maps (they stay click-to-load).<br>Only used in opt-out mode with Marketing switched off. Otherwise the banner shows Reject, Manage preferences and Accept, because consent needs an equally easy way to say no.', 'agency-cookie-consent' )
+					);
 					?>
 				</table>
 				</section>
@@ -758,11 +788,10 @@ class ACC_Settings {
 								array(
 									'filled'  => __( 'Filled', 'agency-cookie-consent' ),
 									'outline' => __( 'Outline', 'agency-cookie-consent' ),
-									'accept'  => __( 'Only Accept coloured (opt-out mode only)', 'agency-cookie-consent' ),
 								)
 							);
 						},
-						__( 'Filled and Outline give Accept and Reject the same style, so neither choice is pushed. Regulators expect this when you are asking for consent.<br><strong>Only Accept coloured</strong> fills just the Accept button and shows Reject / Essentials only as an outlined button of the same size. It only takes effect in opt-out mode, where visitors are objecting rather than consenting. In opt-in mode the banner automatically uses Filled.', 'agency-cookie-consent' )
+						__( 'Accept and Reject always share the same style, so neither choice is pushed. Regulators look for this.', 'agency-cookie-consent' )
 					);
 					self::row(
 						__( 'Button corners', 'agency-cookie-consent' ),
@@ -846,6 +875,14 @@ class ACC_Settings {
 						function () use ( $s ) {
 							self::text( $s, 'accept_label' );
 						}
+					);
+					self::row(
+						__( 'OK button', 'agency-cookie-consent' ),
+						'ok_label',
+						function () use ( $s ) {
+							self::text( $s, 'ok_label' );
+						},
+						__( 'Used instead of Accept and Reject when "OK and Manage preferences" is chosen on the Tracking tab. Avoid "Accept": visitors are not being asked for consent.', 'agency-cookie-consent' )
 					);
 					self::row(
 						__( 'Reject button', 'agency-cookie-consent' ),
