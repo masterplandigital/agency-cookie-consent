@@ -26,6 +26,7 @@ foreach ( array( 'AUTH_KEY', 'SECURE_AUTH_KEY', 'LOGGED_IN_KEY', 'NONCE_KEY', 'A
 $table_prefix = 'wp_';
 define( 'WP_DEBUG', true ); define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false );
 define( 'WP_HOME', 'http://127.0.0.1:8899' ); define( 'WP_SITEURL', 'http://127.0.0.1:8899' );
+define( 'WP_ENVIRONMENT_TYPE', 'local' ); define( 'ACC_UPDATE_TEST_KEY', 'n0lDnp2wlbxBEe0l01eV2DG8VaBH9LHX9q7jd3u0EiA=' ); // test-only key, trusted on local sites only
 define( 'AUTOMATIC_UPDATER_DISABLED', true ); define( 'DISABLE_WP_CRON', true ); define( 'WP_HTTP_BLOCK_EXTERNAL', true );
 if ( ! defined( 'ABSPATH' ) ) { define( 'ABSPATH', __DIR__ . '/' ); }
 require_once ABSPATH . 'wp-settings.php';

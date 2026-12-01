@@ -2,7 +2,9 @@ name: Security & tests
 
 on:
   push:
+    branches: ["**"]
   pull_request:
+  workflow_call:
   schedule:
     - cron: "17 6 * * 1" # every Monday: re-test against the latest WordPress
   workflow_dispatch:

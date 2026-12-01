@@ -17,4 +17,5 @@ delete_option( 'acc_settings' );
 delete_option( 'acc_banner_texts' );
 delete_option( 'acc_log_db' );
 delete_option( 'acc_scan_results' );
+delete_site_transient( 'acc_update_manifest' );
 wp_clear_scheduled_hook( 'acc_log_prune' );

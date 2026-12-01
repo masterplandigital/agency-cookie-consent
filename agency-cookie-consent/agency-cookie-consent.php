@@ -2,11 +2,13 @@
 /**
  * Plugin Name:       Agency Cookie Consent
  * Description:       Lightweight, self-hosted cookie consent banner for UK GDPR / PECR. Blocks Google Analytics 4, Google Tag Manager and Meta Pixel until the visitor opts in, with Google Consent Mode v2.
- * Version:           1.6.0
+ * Version:           1.7.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Masterplan Digital
  * Author URI:        https://www.masterplandigital.co.uk/
+ * Plugin URI:        https://github.com/masterplandigital/agency-cookie-consent
+ * Update URI:        https://github.com/masterplandigital/agency-cookie-consent
  * License:           GPL-2.0-or-later
  * Text Domain:       agency-cookie-consent
  *
@@ -17,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ACC_VERSION', '1.6.0' );
+define( 'ACC_VERSION', '1.7.0' );
 define( 'ACC_FILE', __FILE__ );
 define( 'ACC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACC_URL', plugin_dir_url( __FILE__ ) );
@@ -30,6 +32,7 @@ require_once ACC_DIR . 'includes/class-acc-log.php';
 require_once ACC_DIR . 'includes/class-acc-scanner.php';
 require_once ACC_DIR . 'includes/class-acc-cookies.php';
 require_once ACC_DIR . 'includes/class-acc-conflicts.php';
+require_once ACC_DIR . 'includes/class-acc-updater.php';
 
 ACC_Settings::init();
 ACC_Frontend::init();
@@ -37,6 +40,7 @@ ACC_Log::init();
 ACC_Scanner::init();
 ACC_Cookies::init();
 ACC_Conflicts::init();
+ACC_Updater::init();
 
 register_activation_hook( __FILE__, array( 'ACC_Log', 'maybe_install' ) );
 register_deactivation_hook( __FILE__, array( 'ACC_Log', 'deactivate' ) );

@@ -1,0 +1,45 @@
+name: Release check
+
+# Every published release is rebuilt from its tag and checked exactly as client sites check it:
+# the signature must verify with the public key in the plugin, and the zip must match the
+# signed checksum and a fresh reproducible build of the tagged code.
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: "41 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Latest release tag
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.rel.outputs.tag }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: sodium
+      - name: Download the published assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mkdir -p published && gh release download "${{ steps.rel.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --dir published
+      - name: Signature and checksum (as client sites check them)
+        run: php tools/verify-release.php published
+      - name: Rebuild from the tag and compare
+        run: |
+          bash build.sh
+          V="${{ steps.rel.outputs.tag }}"; V="${V#v}"
+          a=$(sha256sum "dist/agency-cookie-consent-$V.zip" | cut -d' ' -f1)
+          b=$(sha256sum "published/agency-cookie-consent-$V.zip" | cut -d' ' -f1)
+          echo "rebuilt $a"; echo "published $b"
+          [ "$a" = "$b" ]

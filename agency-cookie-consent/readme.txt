@@ -1,7 +1,8 @@
 === Agency Cookie Consent ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
+Tested up to: 7.1
 License: GPL-2.0-or-later
 
 Developed by Masterplan Digital - https://www.masterplandigital.co.uk/
@@ -103,6 +104,10 @@ Put [cookie_list] on the cookie or privacy policy page. It lists the cookies the
 
 If Cookie Notice, CookieYes, Complianz, Cookiebot or another consent plugin is still active, a warning appears on the Dashboard, Plugins screen and these settings until it's deactivated.
 
+== Updates ==
+
+From 1.7.0, new versions show on the Plugins screen and in WP Umbrella. Each release is signed by Masterplan Digital; the plugin checks the signature and the zip's checksum before WordPress installs anything, and ignores anything unsigned or altered. Nothing updates on its own unless the site adds define( 'ACC_ALLOW_AUTO_UPDATES', true ); to wp-config.php. The settings screen shows the installed version and the latest signed release.
+
 == Emergency off switch ==
 
 If an update ever causes a problem, add define( 'ACC_DISABLE', true ); to wp-config.php (or ask the host to). The banner, blocking and logging switch off straight away. Remove the line to switch them back on.
@@ -149,6 +154,11 @@ Opt-out banner buttons (Tracking tab): either Reject / Manage preferences / Acce
 * Uninstalling the plugin deletes the table and all records. Download the CSV first if you need to keep them.
 
 == Changelog ==
+
+= 1.7.0 =
+* Updates from GitHub: new versions appear on the Plugins screen and in WP Umbrella like any other plugin. Every release is signed (only after Masterplan Digital approves it) and its zip is checked against the signed checksum before WordPress installs it; anything unsigned or altered is refused.
+* Automatic background updates stay off for this plugin, so an admin chooses when to update (a site can opt in with define( 'ACC_ALLOW_AUTO_UPDATES', true ) in wp-config.php).
+* The settings screen shows the installed version and the latest signed release.
 
 = 1.6.0 =
 * New "OK and Manage preferences" banner for opt-out mode (Tracking tab → Opt-out banner buttons), following the ICO's example of a simple way to object. OK keeps analytics on only; marketing and embeds still need consent. Visitors with Global Privacy Control stay opted out. The consent log records these choices as "OK (analytics on)".

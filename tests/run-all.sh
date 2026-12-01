@@ -7,6 +7,7 @@ export WP_DIR="${WP_DIR:-$ROOT/wp}"
 reset() { php "$ROOT/tests/reset.php" > /dev/null; }
 
 echo "== Unit / security tests";      reset; php "$ROOT/tests/unit.php"
+echo "== Signed updates";             reset; php "$ROOT/tests/update.php"
 echo "== Consent flow";                reset; node "$ROOT/tests/e2e/consent.test.js"
 echo "== Admin save + re-consent";     reset; node "$ROOT/tests/e2e/admin.test.js"
 echo "== Overlay, branding, preview";  reset; node "$ROOT/tests/e2e/overlay-branding.test.js"

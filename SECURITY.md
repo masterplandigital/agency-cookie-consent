@@ -44,12 +44,26 @@ Only release a version whose run shows green in the **Actions** tab.
 - [ ] A test is added for any new setting that reaches the page.
 - [ ] Bump the version in `agency-cookie-consent.php` and add a `readme.txt` changelog entry.
 
-## Releasing
+## Releasing (signed updates)
 
-1. Push to `main` and wait for a green run in the Actions tab.
-2. Download the **plugin-zip** artifact from the run, or run `bash build.sh`. Keep the `.sha256` file with the release.
-3. Test on one staging or low-traffic site, then roll out with WP Umbrella.
-4. Tag the release in Git (`git tag v1.2.0 && git push --tags`) so you can always see what is running on which site.
+Sites with 1.7.0 or later find new versions themselves and show them on the Plugins screen and in WP Umbrella. Nothing installs on its own: an admin chooses when.
+
+How a release is trusted:
+- The plugin's `Update URI` header means WordPress only asks this repository for updates, never WordPress.org, so a same-named plugin elsewhere can't replace it.
+- Each release has `update.json` (version, download address, SHA-256 of the zip) and `update.json.sig`, an Ed25519 signature. Sites only trust signatures from the public key built into the plugin.
+- The private key is a GitHub secret in the **release** environment. Only the release workflow can use it, and only after Masterplan Digital approves that run. Nobody can read a GitHub secret back once saved; a backup copy is kept in a password manager.
+- Before WordPress installs anything, the plugin downloads the zip itself and refuses it unless its SHA-256 matches the signed manifest. The download address must be this repository's own release for that exact version.
+- Builds are reproducible. The **Release check** workflow rebuilds every published release from its tag and checks it is byte-identical to what sites download and that the signature verifies.
+
+The weak point is the GitHub account: someone who took it over could approve a release. Keep two-factor authentication and the passkey on it.
+
+Steps:
+1. Bump the version in `agency-cookie-consent.php` (header and `ACC_VERSION`) and `readme.txt` (Stable tag and a changelog entry). Push to `main` and wait for a green run.
+2. Tag it: `git tag v1.7.1 && git push origin v1.7.1`.
+3. The **Release** workflow runs every check again, then waits. Approve it on GitHub (Actions → the run → Review deployments → release → Approve). It then builds, signs, verifies and publishes the release.
+4. Update the Masterplan Digital site first, then roll out to client sites from WP Umbrella.
+
+If the key is ever leaked: make a new one (`tools/keygen.sh`), replace the secret and the public key in `ACC_Updater::PUBLIC_KEYS`, and install that version on each site by zip upload, since sites only trust keys built into the version they're running.
 
 ## Things automation can't do
 

@@ -556,6 +556,32 @@ class ACC_Settings {
 		<?php
 	}
 
+	/**
+	 * One line under the title: installed version and what the signed update check found.
+	 */
+	private static function update_status() {
+		$st   = ACC_Updater::status();
+		$line = sprintf(
+			/* translators: %s: version number. */
+			__( 'Version %s.', 'agency-cookie-consent' ),
+			ACC_VERSION
+		);
+		if ( isset( $st['manifest']['version'] ) ) {
+			$line .= ' ' . ( version_compare( $st['manifest']['version'], ACC_VERSION, '>' )
+				/* translators: %s: version number. */
+				? sprintf( __( 'Signed update %s is available on the Plugins screen.', 'agency-cookie-consent' ), $st['manifest']['version'] )
+				: __( 'Up to date with the latest signed release.', 'agency-cookie-consent' ) );
+		} elseif ( isset( $st['error'] ) ) {
+			/* translators: %s: reason. */
+			$line .= ' ' . sprintf( __( 'Update check: %s', 'agency-cookie-consent' ), $st['error'] );
+		}
+		if ( isset( $st['checked'] ) ) {
+			/* translators: %s: time since the last check. */
+			$line .= ' ' . sprintf( __( '(checked %s ago)', 'agency-cookie-consent' ), human_time_diff( (int) $st['checked'] ) );
+		}
+		echo '<p class="acc-version">' . esc_html( $line ) . '</p>';
+	}
+
 	public static function render() {
 		if ( ! current_user_can( 'manage_options' ) ) { // nosemgrep -- reviewed: settings screen requires manage_options.
 			return;
@@ -576,6 +602,7 @@ class ACC_Settings {
 		<div class="wrap acc-admin-wrap">
 			<h1><?php esc_html_e( 'Cookie Consent', 'agency-cookie-consent' ); ?></h1>
 			<?php settings_errors( ACC_OPTION ); ?>
+			<?php self::update_status(); ?>
 
 			<nav class="nav-tab-wrapper acc-tabs" aria-label="<?php esc_attr_e( 'Settings sections', 'agency-cookie-consent' ); ?>">
 				<?php foreach ( $tabs as $id => $label ) : ?>

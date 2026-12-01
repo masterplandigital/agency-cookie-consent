@@ -6,13 +6,12 @@ Self-hosted UK GDPR / PECR cookie consent plugin for client WordPress sites. It 
 - `tests/`: unit, security and browser tests, plus a throwaway WordPress setup
 - `.github/workflows/ci.yml`: automatic security scans and tests on every change
 - `SECURITY.md`: security design, change checklist, release process
-- `build.sh`: builds `dist/agency-cookie-consent-<version>.zip` and a checksum
+- `build.sh`: builds a reproducible `dist/agency-cookie-consent-<version>.zip` and a checksum
+- `tools/`: signed release scripts (manifest, signing, verification). See **Releasing** in `SECURITY.md`.
+- `.github/workflows/release.yml`: push a `v*` tag to run every check, approve, then sign and publish
+- `.github/workflows/release-check.yml`: rebuilds each published release from its tag and verifies it
 
-## Put it on GitHub (one-off)
-
-1. Create a **private** repository and push this folder to it.
-2. The checks run automatically. Look at the **Actions** tab.
-3. Before each release, check the latest run in the Actions tab is green. On GitHub Pro or Team you can also protect `main` (see `SECURITY.md`).
+Sites running 1.7.0 or later get signed updates from this repository's releases.
 
 ## Run the tests on your own machine
 
