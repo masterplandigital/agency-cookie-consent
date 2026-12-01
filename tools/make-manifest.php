@@ -30,7 +30,7 @@ $manifest = array(
 	'requires'     => $header( 'Requires at least', $main ),
 	'requires_php' => $header( 'Requires PHP', $main ),
 	'tested'       => $header( 'Tested up to', $readme ),
-	'released'     => gmdate( 'Y-m-d' ),
+	'released'     => gmdate( 'Y-m-d H:i:s' ) . ' GMT',
 	'changelog'    => trim( $cl[1] ),
 );
 file_put_contents( "$root/dist/update.json", json_encode( $manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n" );
