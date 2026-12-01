@@ -30,7 +30,8 @@ The weekly run catches breakage caused by new WordPress releases even when the c
 
 Only release a version whose run shows green in the **Actions** tab.
 
-- **One person, GitHub Free:** before uploading a new zip to client sites, check the Actions run for that commit is green. GitHub Free can't lock branches on private repositories, so this check is manual.
+- **Before every release:** check the Actions run for that commit is green before the new version reaches any client site.
+- **Branch protection:** the `main` branch can't be force-pushed or deleted, so published history can't be rewritten.
 - **Several people pushing changes:** upgrade to GitHub Pro or Team. Then go to **Settings → Branches → Add rule for `main`**, require pull requests and require the status checks to pass, so nobody can skip them.
 
 ## Rules for every change
@@ -54,10 +55,15 @@ Only release a version whose run shows green in the **Actions** tab.
 
 - **Vulnerability databases won't cover this plugin.** WP Umbrella, Patchstack and Wordfence only warn about publicly listed plugins. Your own checks above are the safety net.
 - **An independent review is worth paying for once.** Before relying on this across dozens of client sites, consider a one-off code audit (for example from Patchstack or WPScan's auditing service), and another after any major change.
-- **Keep the repository private** and turn on two-factor authentication for everyone with write access. Whoever can push code can change what runs on every client site.
+- **The repository is public.** It holds no secrets, client data or site settings, and the plugin's security doesn't depend on the code being hidden. Every WordPress.org plugin works the same way. GitHub secret scanning with push protection is on, so a credential can't be pushed by mistake.
+- **Two-factor authentication** for everyone with write access. Whoever can push code can change what runs on every client site.
 
 ## If a problem is found
 
 1. Fix it on a branch and add a test that reproduces it.
 2. Release a patched version and roll it out to every site the same day using WP Umbrella's bulk upload.
 3. If it could have exposed visitor data, check whether the clients need to be told.
+
+## Reporting a vulnerability
+
+Please report security problems privately through GitHub: the repository's **Security** tab → **Report a vulnerability**. Please don't open a public issue.
