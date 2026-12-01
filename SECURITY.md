@@ -51,7 +51,7 @@ Sites with 1.7.0 or later find new versions themselves and show them on the Plug
 How a release is trusted:
 - The plugin's `Update URI` header means WordPress only asks this repository for updates, never WordPress.org, so a same-named plugin elsewhere can't replace it.
 - Each release has `update.json` (version, download address, SHA-256 of the zip) and `update.json.sig`, an Ed25519 signature. Sites only trust signatures from the public key built into the plugin.
-- The private key is a GitHub secret in the **release** environment. Only the release workflow can use it, and only after Masterplan Digital approves that run. Nobody can read a GitHub secret back once saved; a backup copy is kept in a password manager.
+- The private key is a GitHub secret in the **release** environment. Only the release workflow on `main` can use it, and only after Masterplan Digital approves that run. Nobody can read a GitHub secret back once saved; a backup copy is kept in a password manager.
 - Before WordPress installs anything, the plugin downloads the zip itself and refuses it unless its SHA-256 matches the signed manifest. The download address must be this repository's own release for that exact version.
 - Builds are reproducible. The **Release check** workflow rebuilds every published release from its tag and checks it is byte-identical to what sites download and that the signature verifies.
 
@@ -59,8 +59,8 @@ The weak point is the GitHub account: someone who took it over could approve a r
 
 Steps:
 1. Bump the version in `agency-cookie-consent.php` (header and `ACC_VERSION`) and `readme.txt` (Stable tag and a changelog entry). Push to `main` and wait for a green run.
-2. Tag it: `git tag v1.7.1 && git push origin v1.7.1`.
-3. The **Release** workflow runs every check again, then waits. Approve it on GitHub (Actions → the run → Review deployments → release → Approve). It then builds, signs, verifies and publishes the release.
+2. On GitHub: **Actions → Release → Run workflow** (branch `main`).
+3. The workflow runs every check again, then waits. Approve it (the run → **Review deployments** → tick **release** → **Approve and deploy**). It then builds, signs and verifies the release, creates the `v` tag and publishes it, and finally downloads the published files and checks them again.
 4. Update the Masterplan Digital site first, then roll out to client sites from WP Umbrella.
 
 If the key is ever leaked: make a new one (`tools/keygen.sh`), replace the secret and the public key in `ACC_Updater::PUBLIC_KEYS`, and install that version on each site by zip upload, since sites only trust keys built into the version they're running.

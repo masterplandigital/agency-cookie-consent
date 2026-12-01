@@ -8,7 +8,7 @@ Self-hosted UK GDPR / PECR cookie consent plugin for client WordPress sites. It 
 - `SECURITY.md`: security design, change checklist, release process
 - `build.sh`: builds a reproducible `dist/agency-cookie-consent-<version>.zip` and a checksum
 - `tools/`: signed release scripts (manifest, signing, verification). See **Releasing** in `SECURITY.md`.
-- `.github/workflows/release.yml`: push a `v*` tag to run every check, approve, then sign and publish
+- `.github/workflows/release.yml`: Actions → Release → Run workflow; every check runs, you approve, then it signs and publishes
 - `.github/workflows/release-check.yml`: rebuilds each published release from its tag and verifies it
 
 Sites running 1.7.0 or later get signed updates from this repository's releases.

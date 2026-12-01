@@ -1,10 +1,10 @@
 name: Release
 
-# Push a tag like v1.7.0 to release. All checks run first; then the "release" environment waits
-# for Masterplan Digital to approve on GitHub. Only after approval is the signing key available.
+# Actions → Release → Run workflow (on main). Releases the version in the plugin header.
+# All checks run first; then the "release" environment waits for Masterplan Digital to approve
+# on GitHub. Only after approval is the signing key available. The tag is created on publish.
 on:
-  push:
-    tags: ["v*.*.*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,15 +25,21 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
           extensions: sodium
-      - name: Tag matches the plugin version
+      - name: Version is consistent and not released yet
+        id: v
         run: |
+          [ "$GITHUB_REF_NAME" = "main" ] || { echo "Release from main only."; exit 1; }
           V=$(grep -m1 "Version:" agency-cookie-consent/agency-cookie-consent.php | awk '{print $NF}')
           C=$(grep -m1 "define( 'ACC_VERSION'" agency-cookie-consent/agency-cookie-consent.php | grep -o "[0-9][0-9.]*")
-          [ "v$V" = "$GITHUB_REF_NAME" ] && [ "$V" = "$C" ] || { echo "Tag $GITHUB_REF_NAME, header $V, ACC_VERSION $C"; exit 1; }
+          [ "$V" = "$C" ] || { echo "Header $V but ACC_VERSION $C"; exit 1; }
+          if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then echo "v$V already exists - bump the version first."; exit 1; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
       - name: Build and write the manifest
         run: bash build.sh && php tools/make-manifest.php
       - name: Sign
@@ -50,7 +56,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          V="${{ steps.v.outputs.version }}"
           php -r 'echo json_decode(file_get_contents("dist/update.json"), true)["changelog"];' > "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$V" --notes-file "$RUNNER_TEMP/notes.md" \
+          gh release create "v$V" --target "$GITHUB_SHA" --title "$V" --notes-file "$RUNNER_TEMP/notes.md" \
             "dist/agency-cookie-consent-$V.zip" dist/update.json dist/update.json.sig
+
+  verify-published:
+    needs: sign-and-publish
+    uses: ./.github/workflows/release-check.yml
